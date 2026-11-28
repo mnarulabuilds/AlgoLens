@@ -1,65 +1,260 @@
-:global(.sorting-visualizer) {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  box-sizing: border-box;
+:global(.sorting-page) {
+  --sort-bar: #6366f1;
+  --sort-compare: #f59e0b;
+  --sort-write: #ef4444;
+  --sort-pivot: #a855f7;
+  --sort-sorted: #10b981;
+  --sort-stage: var(--sim-stage-bg, #eef2ff);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+  color: var(--text-primary);
 }
-:global(.controls) {
-  margin-bottom: 20px;
+:global([data-theme="dark"] .sorting-page) {
+  --sort-bar: #818cf8;
+  --sort-compare: #fbbf24;
+  --sort-write: #f87171;
+  --sort-pivot: #c084fc;
+  --sort-sorted: #34d399;
+}
+:global(.sorting-tabs) {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+:global(.sorting-tabs .btn[aria-selected="true"]) {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border-color: var(--btn-primary-bg);
+}
+:global(.sorting-inputs) {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-}
-:global(.controls button),
-:global(.controls input) {
-  padding: 10px;
-  font-size: 1rem;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-:global(.controls button:disabled) {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-:global(.controls button:not(:disabled):hover) {
-  background-color: #007acc;
-  color: white;
-}
-:global(.array-container) {
-  display: flex;
+  gap: 0.75rem 1rem;
   align-items: flex-end;
   justify-content: center;
-  width: 100%;
-  height: 400px;
-  background: #f8f9fa;
-  padding: 20px;
-  gap: 2px;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: 0.5rem;
 }
-:global(.array-bar) {
-  background: linear-gradient(180deg, #4ecca3, #45b291);
-  border-radius: 4px 4px 0 0;
+:global(.sorting-inputs .field) {
   display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  position: relative;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 140px;
 }
-:global(.bar-value) {
-  font-size: 10px;
-  color: #333;
-  margin-bottom: 4px;
+:global(.sorting-inputs label) {
+  font-size: 0.8rem;
   font-weight: 700;
+  color: var(--text-secondary);
 }
-:global(.range-control) {
-  min-width: 120px;
+:global(.sorting-inputs .form-select),
+:global(.sorting-inputs .form-control) {
+  background-color: var(--input-bg);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
 }
-:global(.visualization-title) {
+:global(.sorting-inputs .custom-field) {
+  min-width: 240px;
+  flex: 1;
+}
+:global(.sorting-inputs .invalid-feedback) {
+  display: block;
+}
+:global(.sort-bars) {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 100%;
+  padding: 12px;
+  background: var(--sort-stage);
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-subtle);
+}
+:global(.sort-bars-compact) {
+  gap: 1px;
+  padding: 6px;
+}
+:global(.sort-bar) {
+  flex: 1 1 0;
+  min-width: 1px;
+  background: var(--sort-bar);
+  border-radius: 3px 3px 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  transition: height 80ms linear;
+}
+:global(.sort-bar.is-compare),
+:global(.swatch.is-compare) {
+  background: var(--sort-compare);
+}
+:global(.sort-bar.is-write),
+:global(.swatch.is-write) {
+  background: var(--sort-write);
+}
+:global(.sort-bar.is-pivot),
+:global(.swatch.is-pivot) {
+  background: var(--sort-pivot);
+}
+:global(.sort-bar.is-sorted),
+:global(.swatch.is-sorted) {
+  background: var(--sort-sorted);
+}
+:global(.sort-bar.is-dim) {
+  opacity: 0.35;
+}
+:global(.sort-bar-value) {
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  margin-top: 2px;
+}
+:global(.sort-legend) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+:global(.sort-legend .swatch) {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 3px;
+  vertical-align: -2px;
+  margin-right: 0.3rem;
+}
+:global(.sorting-grid) {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  :global(.sorting-grid) {
+    grid-template-columns: 1fr;
+  }
+}
+:global(.sorting-stats) {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+:global(.sorting-stat) {
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+:global(.sorting-stat .k) {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+:global(.sorting-stat .v) {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+:global(.sorting-info) {
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+:global(.sorting-info table) {
+  width: 100%;
+  margin-top: 0.5rem;
+  color: inherit;
+}
+:global(.sorting-info td) {
+  padding: 0.15rem 0;
+}
+:global(.sorting-info td:last-child) {
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+:global(.race-picks) {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+:global(.race-lanes) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+}
+:global(.race-lane) {
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+}
+:global(.race-lane.is-done) {
+  border-color: var(--sort-sorted);
+  box-shadow: 0 0 0 1px var(--sort-sorted);
+}
+:global(.race-lane-head) {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+:global(.race-lane-head h3) {
+  font-size: 1rem;
+  margin: 0;
+}
+:global(.race-rank) {
   font-weight: 800;
-  background: linear-gradient(90deg, #4ecca3, #007acc);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--sort-sorted);
+}
+:global(.race-lane-stats) {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+:global(.complexity-panel) {
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+:global(.complexity-panel .chart-wrap) {
+  position: relative;
+  height: 380px;
+}
+:global(.complexity-table) {
+  width: 100%;
+  margin-top: 1rem;
+  color: inherit;
+  font-size: 0.9rem;
+}
+:global(.complexity-table th),
+:global(.complexity-table td) {
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
 }

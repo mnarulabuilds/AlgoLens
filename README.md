@@ -46,6 +46,19 @@ Caesar cipher, RSA, hashing; logic gates, SR latch, MUX, 7-segment display, full
 - **Share links** — copy URL including visualizer query parameters
 - **Learning paths** — curated sequences with completion tracking
 - **Bug reports** — optional Web3Forms integration
+- **Step-through player** — play, pause, step **backwards**, scrub a timeline, and share a link to an exact step (`?step=42`)
+- **Quiz mode** — "predict the next step" questions on Sorting and Dynamic Programming (`?quiz=1`)
+- **Embeds** — `Embed` button copies an `<iframe>`; `?embed=1` shows a chrome-free view for blogs and course pages
+- **Command palette** — <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> to jump anywhere, toggle the theme, or open a random visualizer
+- **Offline support** — a service worker caches the app after the first visit
+
+### Sorting deep dive
+
+Nine algorithms (bubble, selection, insertion, shell, merge, quick, heap, counting, radix) with live comparison/write counters, a **Sort Race** mode that runs up to six side by side on the same input, and a **Complexity** chart comparing measured operation counts with fitted Big-O curves. Inputs can be random, nearly sorted, reversed, few-unique, or typed in.
+
+### Dynamic programming & strings
+
+Coin change, LIS, LCS, edit distance and 0/1 knapsack, filling the table cell by cell with dependencies and traceback highlighted. KMP (with its failure table) and Rabin–Karp (rolling hash and spurious hits).
 
 ### Newer categories
 
@@ -105,6 +118,16 @@ src/
     ├── base/       # Route registry and visualizer module map
     └── site/       # Visualizer components by category
 ```
+
+## Building a step-through visualizer
+
+New visualizers can use the shared frame player in `src/common/player`:
+
+1. Write the algorithm as a generator in `src/common/algorithms/` that `yield`s a `Frame` (`{ state, line, note }`) for every observable step. Keep it pure so it can be unit-tested.
+2. Render it with `<FrameVisualizer frames={recordFrames(myAlgo(input))} render={(state) => …} pseudocode={…} info={…} topicId="cat/Topic" />`. This gives you playback, step-back, scrubbing, `?step=` deep links, completion tracking and the pseudocode sidebar.
+3. Register the page in `routes.ts` (or `categories/extendedCategories.ts`) and `siteModules.ts`, and add an entry to `learnContent.ts`.
+
+See `src/routing/site/os/components/DeadlockDetection` for a compact example.
 
 ## Contributing
 

@@ -1,0 +1,104 @@
+:global(.graph-view) {
+  background: var(--sim-stage-bg, #eef2ff);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+}
+:global(.graph-view svg) {
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+}
+:global(.gv-edge) {
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  opacity: 0.7;
+}
+:global(.gv-edge.is-active) {
+  stroke: #f59e0b;
+  stroke-width: 4;
+  opacity: 1;
+}
+:global(.gv-arrowhead) {
+  fill: var(--text-muted);
+}
+:global(.gv-arrowhead.is-active) {
+  fill: #f59e0b;
+}
+:global(.gv-node circle) {
+  fill: var(--card-bg);
+  stroke: var(--text-secondary);
+  stroke-width: 2.5;
+  transition: fill 120ms ease;
+}
+:global(.gv-label) {
+  fill: var(--text-primary);
+  font-weight: 700;
+  font-size: 13px;
+  pointer-events: none;
+}
+:global(.gv-badge) {
+  fill: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+:global(.gv-node.tone-active circle),
+:global(.gv-legend .swatch.tone-active) {
+  fill: #fde68a;
+  background: #fde68a;
+  stroke: #f59e0b;
+}
+:global(.gv-node.tone-visited circle),
+:global(.gv-legend .swatch.tone-visited) {
+  fill: #bfdbfe;
+  background: #bfdbfe;
+}
+:global(.gv-node.tone-done circle),
+:global(.gv-legend .swatch.tone-done) {
+  fill: #a7f3d0;
+  background: #a7f3d0;
+  stroke: #10b981;
+}
+:global(.gv-node.tone-groupA circle) {
+  fill: #c7d2fe;
+  stroke: #6366f1;
+}
+:global(.gv-node.tone-groupB circle) {
+  fill: #fbcfe8;
+  stroke: #ec4899;
+}
+:global(.gv-node.tone-conflict circle),
+:global(.gv-legend .swatch.tone-conflict) {
+  fill: #fecaca;
+  background: #fecaca;
+  stroke: #ef4444;
+  stroke-width: 4;
+}
+:global(.gv-node.tone-active .gv-label),
+:global(.gv-node.tone-visited .gv-label),
+:global(.gv-node.tone-done .gv-label),
+:global(.gv-node.tone-groupA .gv-label),
+:global(.gv-node.tone-groupB .gv-label),
+:global(.gv-node.tone-conflict .gv-label) {
+  fill: #111827;
+}
+:global(.gv-legend) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+:global(.gv-legend .swatch) {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  vertical-align: -2px;
+  margin-right: 0.3rem;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}

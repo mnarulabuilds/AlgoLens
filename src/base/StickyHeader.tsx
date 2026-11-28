@@ -5,7 +5,7 @@ import { siteSuggestions } from "routing/base/routes"
 import { DynamicLoader } from "routing/base/Router"
 import { useUser } from "common/context/UserContext"
 import { AiFillHome } from "react-icons/ai"
-import { FaUser, FaStar, FaMoon, FaSun } from "react-icons/fa"
+import { FaUser, FaStar, FaMoon, FaSun, FaTerminal } from "react-icons/fa"
 import { useTheme } from "common/context/ThemeContext"
 import "./Header.module.scss"
 
@@ -45,6 +45,17 @@ export default function PrimarySearchAppBar() {
           >
             <AiFillHome />
           </Link>
+          <button
+            type="button"
+            className="theme-toggle-button palette-button"
+            onClick={() =>
+              window.dispatchEvent(new Event("algolens:open-palette"))
+            }
+            aria-label="Open command palette (Ctrl or Command + K)"
+            title="Command palette (⌘K / Ctrl+K)"
+          >
+            <FaTerminal />
+          </button>
           <button
             type="button"
             className="theme-toggle-button"

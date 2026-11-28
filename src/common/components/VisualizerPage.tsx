@@ -1,6 +1,9 @@
 import React, { ReactNode } from "react"
+import Link from "next/link"
 import FavoriteButton from "common/components/FavoriteButton"
 import CopyShareLink from "common/components/CopyShareLink"
+import EmbedButton from "common/components/EmbedButton"
+import { useEmbed } from "common/context/EmbedContext"
 import LearnPanel from "common/components/LearnPanel"
 import useTrackView from "common/hooks/useTrackView"
 import { usePageMeta } from "common/hooks/usePageMeta"
@@ -35,6 +38,28 @@ const VisualizerPage = ({
   })
 
   const gold = isGoldVisualizer(topic.id)
+  const embed = useEmbed()
+
+  if (embed) {
+    return (
+      <VisualizerTopicProvider topic={topic}>
+        <div className="visualizer-page visualizer-page-embed">
+          <div className="visualizer-embed-bar">
+            <span className="visualizer-embed-title">{topic.label}</span>
+            <Link
+              className="visualizer-embed-open"
+              href={topic.route}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open in AlgoLens ↗
+            </Link>
+          </div>
+          <div className="visualizer-page-content">{children}</div>
+        </div>
+      </VisualizerTopicProvider>
+    )
+  }
 
   return (
     <VisualizerTopicProvider topic={topic}>
@@ -53,6 +78,7 @@ const VisualizerPage = ({
           </div>
           <div className="visualizer-page-actions">
             <CopyShareLink />
+            <EmbedButton title={pageTitle} />
             <FavoriteButton topic={topic} />
           </div>
         </div>

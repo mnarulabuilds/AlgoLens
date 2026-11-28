@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from "react"
 import styled, { keyframes } from "styled-components"
-import PropTypes from "prop-types"
 
 // Constants
 const SPRING_CONSTANT = 0.5 // Assuming some constant for spring
@@ -42,7 +41,13 @@ const Info = styled.div`
   text-align: center;
 `
 
-const SHMVisualizer = ({ mass, springLength }) => {
+const SHMVisualizer = ({
+  mass,
+  springLength,
+}: {
+  mass: number
+  springLength: number
+}) => {
   const [timeElapsed, setTimeElapsed] = useState(0)
   const amplitude = springLength // Amplitude can be the length of the spring
   const period = (2 * Math.PI) / Math.sqrt(SPRING_CONSTANT / mass) // Period of SHM
@@ -69,11 +74,6 @@ const SHMVisualizer = ({ mass, springLength }) => {
       <Info>Time Elapsed: {timeElapsed.toFixed(2)}s</Info>
     </Container>
   )
-}
-
-SHMVisualizer.propTypes = {
-  mass: PropTypes.number.isRequired,
-  springLength: PropTypes.number.isRequired,
 }
 
 export default SHMVisualizer

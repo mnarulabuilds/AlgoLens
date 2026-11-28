@@ -119,6 +119,24 @@ const BASE_CATEGORIES: Category[] = [
         topic: "TrafficSimulation",
         label: "Traffic Simulation 🚦",
       },
+      {
+        topic: "TopologicalSort",
+        label: "Topological Sort 🧭",
+        difficulty: "intermediate",
+        prerequisites: ["algo/BFSGraph"],
+      },
+      {
+        topic: "StronglyConnected",
+        label: "Strongly Connected Components 🔗",
+        difficulty: "advanced",
+        prerequisites: ["algo/DFSGraph"],
+      },
+      {
+        topic: "BipartiteCheck",
+        label: "Bipartite Check 🎨",
+        difficulty: "intermediate",
+        prerequisites: ["algo/BFSGraph"],
+      },
     ],
   },
   {
@@ -180,6 +198,11 @@ const BASE_CATEGORIES: Category[] = [
       {
         topic: "Trie",
         label: "Trie (Prefix Tree) 🌿",
+      },
+      {
+        topic: "HashTable",
+        label: "Hash Table #️⃣",
+        difficulty: "beginner",
       },
     ],
   },
@@ -389,6 +412,12 @@ const BASE_CATEGORIES: Category[] = [
         topic: "MemoryAllocation",
         label: "Memory Allocation 🧠",
       },
+      {
+        topic: "DeadlockDetection",
+        label: "Deadlock Detection 🔒",
+        difficulty: "intermediate",
+        prerequisites: ["os/BankersAlgorithm"],
+      },
     ],
   },
   {
@@ -496,6 +525,12 @@ const BASE_CATEGORIES: Category[] = [
       {
         topic: "HashingVisualizer",
         label: "Hashing Visualizer 🔑",
+      },
+      {
+        topic: "DiffieHellman",
+        label: "Diffie–Hellman Key Exchange 🔑",
+        difficulty: "intermediate",
+        prerequisites: ["security/RSAEncryption"],
       },
     ],
   },

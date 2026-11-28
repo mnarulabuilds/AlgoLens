@@ -1,0 +1,317 @@
+/*
+ * Lightweight, theme-aware subset of Bootstrap-style utility classes.
+ * Many visualizers already use these class names; this file makes them work
+ * without pulling in Bootstrap itself.
+ */
+
+/* Layout */
+.d-flex {
+  display: flex !important;
+}
+.d-inline-flex {
+  display: inline-flex !important;
+}
+.d-block {
+  display: block !important;
+}
+.d-inline-block {
+  display: inline-block !important;
+}
+.d-grid {
+  display: grid !important;
+}
+.d-none {
+  display: none !important;
+}
+.flex-column {
+  flex-direction: column !important;
+}
+.flex-row {
+  flex-direction: row !important;
+}
+.flex-wrap {
+  flex-wrap: wrap !important;
+}
+.flex-grow-1 {
+  flex-grow: 1 !important;
+}
+.align-items-center {
+  align-items: center !important;
+}
+.align-items-start {
+  align-items: flex-start !important;
+}
+.align-items-end {
+  align-items: flex-end !important;
+}
+.align-items-baseline {
+  align-items: baseline !important;
+}
+.justify-content-center {
+  justify-content: center !important;
+}
+.justify-content-between {
+  justify-content: space-between !important;
+}
+.justify-content-around {
+  justify-content: space-around !important;
+}
+.justify-content-end {
+  justify-content: flex-end !important;
+}
+.w-100 {
+  width: 100% !important;
+}
+.h-100 {
+  height: 100% !important;
+}
+
+$spacers: (
+  0: 0,
+  1: 0.25rem,
+  2: 0.5rem,
+  3: 1rem,
+  4: 1.5rem,
+  5: 3rem,
+);
+@each $k, $v in $spacers {
+  .gap-#{$k} {
+    gap: $v !important;
+  }
+  .m-#{$k} {
+    margin: $v !important;
+  }
+  .mt-#{$k} {
+    margin-top: $v !important;
+  }
+  .mb-#{$k} {
+    margin-bottom: $v !important;
+  }
+  .ms-#{$k} {
+    margin-left: $v !important;
+  }
+  .me-#{$k} {
+    margin-right: $v !important;
+  }
+  .mx-#{$k} {
+    margin-left: $v !important;
+    margin-right: $v !important;
+  }
+  .my-#{$k} {
+    margin-top: $v !important;
+    margin-bottom: $v !important;
+  }
+  .p-#{$k} {
+    padding: $v !important;
+  }
+  .pt-#{$k} {
+    padding-top: $v !important;
+  }
+  .pb-#{$k} {
+    padding-bottom: $v !important;
+  }
+  .px-#{$k} {
+    padding-left: $v !important;
+    padding-right: $v !important;
+  }
+  .py-#{$k} {
+    padding-top: $v !important;
+    padding-bottom: $v !important;
+  }
+}
+.mx-auto {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.ms-auto {
+  margin-left: auto !important;
+}
+@media (min-width: 768px) {
+  .ms-md-auto {
+    margin-left: auto !important;
+  }
+}
+
+/* Typography */
+.text-center {
+  text-align: center !important;
+}
+.text-start {
+  text-align: left !important;
+}
+.text-end {
+  text-align: right !important;
+}
+.small {
+  font-size: 0.875em;
+}
+.fw-bold {
+  font-weight: 700 !important;
+}
+.fw-semibold {
+  font-weight: 600 !important;
+}
+.fs-5 {
+  font-size: 1.25rem !important;
+}
+.fs-6 {
+  font-size: 1rem !important;
+}
+.text-success {
+  color: #059669 !important;
+}
+.text-danger {
+  color: #dc2626 !important;
+}
+[data-theme="dark"] .text-success {
+  color: #34d399 !important;
+}
+[data-theme="dark"] .text-danger {
+  color: #f87171 !important;
+}
+
+/* Surfaces */
+.rounded {
+  border-radius: 0.5rem !important;
+}
+.shadow-sm {
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12) !important;
+}
+.shadow {
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15) !important;
+}
+.shadow-lg {
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2) !important;
+}
+.badge {
+  display: inline-block;
+  padding: 0.3em 0.6em;
+  border-radius: 999px;
+  font-size: 0.75em;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+}
+
+/* Buttons (extends .btn / .btn-primary in globals.scss) */
+.btn.btn-sm {
+  padding: 0.3rem 0.6rem !important;
+  font-size: 0.85rem !important;
+}
+.btn.btn-secondary {
+  background: var(--sim-btn-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+.btn.btn-outline-primary {
+  background: transparent;
+  color: var(--btn-primary-bg);
+  border: 1px solid var(--btn-primary-bg);
+}
+.btn.btn-outline-primary:hover:not(:disabled) {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+}
+[data-theme="dark"] .btn.btn-outline-primary {
+  color: var(--link-accent);
+  border-color: var(--link-accent);
+}
+.btn.btn-info {
+  background: #0891b2;
+  color: #fff;
+  border: 1px solid #0891b2;
+}
+.btn.btn-warning {
+  background: #f59e0b;
+  color: #111827;
+  border: 1px solid #f59e0b;
+}
+.btn.btn-danger {
+  background: #dc2626;
+  color: #fff;
+  border: 1px solid #dc2626;
+}
+.btn.btn-success {
+  background: #059669;
+  color: #fff;
+  border: 1px solid #059669;
+}
+.btn-group {
+  display: inline-flex;
+}
+.btn-group > .btn:not(:first-child) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.btn-group > .btn:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Forms */
+.form-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+.form-group {
+  margin-bottom: 1rem;
+}
+.form-control-sm,
+.form-select-sm {
+  padding: 0.3rem 0.5rem !important;
+  font-size: 0.875rem !important;
+}
+.form-control.is-invalid {
+  border-color: #dc2626 !important;
+}
+.invalid-feedback {
+  color: #dc2626;
+  font-size: 0.85em;
+  margin-top: 0.25rem;
+}
+[data-theme="dark"] .invalid-feedback {
+  color: #f87171;
+}
+.form-range {
+  width: 100%;
+  accent-color: var(--btn-primary-bg);
+}
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.5rem;
+}
+.form-check-inline {
+  display: inline-flex;
+  margin-right: 1rem;
+}
+.form-check-input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--btn-primary-bg);
+  cursor: pointer;
+}
+.form-check-label {
+  cursor: pointer;
+}
+.form-switch .form-check-input {
+  width: 2rem;
+}
+.input-group {
+  display: flex;
+  align-items: stretch;
+}
+.input-group > .form-control {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.input-group > .btn {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}

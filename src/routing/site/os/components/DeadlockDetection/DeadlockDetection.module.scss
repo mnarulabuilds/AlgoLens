@@ -1,0 +1,45 @@
+:global(.dl-grid) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+@media (max-width: 600px) {
+  :global(.dl-grid) {
+    grid-template-columns: 1fr;
+  }
+}
+:global(.dl-matrix) {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+:global(.dl-matrix caption) {
+  caption-side: top;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  padding: 0 0 0.35rem;
+}
+:global(.dl-matrix th),
+:global(.dl-matrix td) {
+  border: 1px solid var(--border-subtle);
+  padding: 0.35rem 0.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+:global(.dl-matrix tr.is-finished) {
+  background: rgba(16, 185, 129, 0.15);
+}
+:global(.dl-matrix tr.is-fits) {
+  background: rgba(16, 185, 129, 0.35);
+}
+:global(.dl-matrix tr.is-blocked) {
+  background: rgba(245, 158, 11, 0.35);
+}
+:global(.dl-matrix tr.is-deadlocked) {
+  background: rgba(239, 68, 68, 0.25);
+}

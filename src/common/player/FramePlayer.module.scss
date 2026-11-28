@@ -1,0 +1,108 @@
+:global(.frame-player) {
+  background: var(--card-bg);
+  color: var(--text-primary);
+  border: var(--card-border);
+  width: 100%;
+}
+:global(.frame-player-row) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+}
+:global(.frame-player-group) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+:global(.frame-player-play) {
+  min-width: 3rem;
+}
+:global(.frame-player-speed) {
+  min-width: 140px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+:global(.frame-player-scrub) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+:global(.frame-player-scrub input) {
+  flex: 1;
+}
+:global(.frame-player-counter) {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  min-width: 6.5rem;
+  text-align: right;
+}
+:global(.frame-player-note) {
+  margin-top: 0.5rem;
+  min-height: 1.5em;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+:global(.frame-player-hints) {
+  margin-top: 0.25rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+:global(.frame-player-hints kbd) {
+  background: rgba(128, 128, 128, 0.2);
+  color: inherit;
+  border-radius: 4px;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.7rem;
+}
+:global(.quiz-prompt) {
+  margin: 0 0 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.5rem;
+  border: 2px solid var(--btn-primary-bg);
+  background: var(--card-bg);
+  color: var(--text-primary);
+}
+:global(.quiz-question) {
+  font-weight: 700;
+  margin: 0 0 0.6rem;
+  outline: none;
+}
+:global(.quiz-options) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+:global(.quiz-option.is-correct) {
+  background: #10b981 !important;
+  border-color: #10b981 !important;
+  color: #fff !important;
+  opacity: 1 !important;
+}
+:global(.quiz-option.is-wrong) {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+  opacity: 1 !important;
+}
+:global(.quiz-feedback) {
+  margin-top: 0.6rem;
+  font-size: 0.95rem;
+}
+:global(.quiz-toggle) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+:global(.quiz-score) {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

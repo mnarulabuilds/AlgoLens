@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import "./globals.scss"
+import ServiceWorkerRegistrar from "common/components/ServiceWorkerRegistrar"
 
 const basePath = process.env.GITHUB_PAGES === "true" ? "/AlgoLens" : ""
 
@@ -39,7 +40,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <ServiceWorkerRegistrar basePath={basePath} />
+      </body>
     </html>
   )
 }

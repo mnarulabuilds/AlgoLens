@@ -161,6 +161,56 @@ export const LEARNING_PATHS: LearningPath[] = [
       },
     ],
   },
+  {
+    id: "dynamic-programming",
+    title: "Dynamic Programming Fundamentals",
+    description:
+      "From 1-D tables to 2-D tables with traceback: the core DP patterns asked in interviews.",
+    icon: "🧩",
+    steps: [
+      {
+        topicId: "dp/CoinChange",
+        route: "/dp/CoinChange",
+        label: "Coin Change",
+      },
+      {
+        topicId: "dp/LIS",
+        route: "/dp/LIS",
+        label: "Longest Increasing Subsequence",
+      },
+      {
+        topicId: "dp/LCS",
+        route: "/dp/LCS",
+        label: "Longest Common Subsequence",
+      },
+      {
+        topicId: "dp/EditDistance",
+        route: "/dp/EditDistance",
+        label: "Edit Distance",
+      },
+      { topicId: "dp/Knapsack", route: "/dp/Knapsack", label: "0/1 Knapsack" },
+    ],
+  },
+  {
+    id: "sorting",
+    title: "Sorting Deep Dive",
+    description:
+      "Step through nine sorting algorithms, race them, then compare their growth curves.",
+    icon: "📊",
+    steps: [
+      {
+        topicId: "algo/Sorting",
+        route: "/algo/Sorting",
+        label: "Sorting (Visualize, Race, Complexity)",
+      },
+      {
+        topicId: "algo/BinarySearch",
+        route: "/algo/BinarySearch",
+        label: "Binary Search",
+      },
+      { topicId: "ds/Heap", route: "/ds/Heap", label: "Heap" },
+    ],
+  },
 ]
 
 export function getPathProgress(
@@ -171,5 +221,9 @@ export function getPathProgress(
   const done = path.steps.filter((step) =>
     completedTopics.includes(step.topicId)
   ).length
-  return { done, total, percent: total === 0 ? 0 : Math.round((done / total) * 100) }
+  return {
+    done,
+    total,
+    percent: total === 0 ? 0 : Math.round((done / total) * 100),
+  }
 }

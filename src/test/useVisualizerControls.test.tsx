@@ -79,4 +79,45 @@ describe("useVisualizerControls", () => {
       await waitPromise
     })
   })
+
+  it("honours a pause issued after the run started (stale closure regression)", async () => {
+    const { result } = renderHook(() => useVisualizerControls(100))
+
+    act(() => result.current.start())
+    // Capture wait as a running algorithm would, before pausing.
+    const wait = result.current.wait
+    act(() => result.current.pause())
+
+    let settled = false
+    const p = wait(5).then(() => {
+      settled = true
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(50)
+    })
+    expect(settled).toBe(false)
+
+    act(() => result.current.resume())
+    await act(async () => {
+      await p
+    })
+    expect(settled).toBe(true)
+  })
+
+  it("uses the latest speed inside an already-captured wait", async () => {
+    const { result } = renderHook(() => useVisualizerControls(1))
+    act(() => result.current.start())
+    const wait = result.current.wait
+    act(() => result.current.setSpeed(100))
+
+    let settled = false
+    const p = wait().then(() => {
+      settled = true
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(5)
+    })
+    expect(settled).toBe(true)
+    await p
+  })
 })

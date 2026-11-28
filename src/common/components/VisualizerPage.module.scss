@@ -52,3 +52,21 @@
   margin-bottom: 1rem;
   color: var(--text-muted, #b0b8db);
 }
+
+:global(.visualizer-embed-bar) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.4rem 0.75rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.9rem;
+}
+:global(.visualizer-embed-title) {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+:global(.visualizer-embed-open) {
+  font-weight: 600;
+}

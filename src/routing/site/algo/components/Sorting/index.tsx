@@ -1,305 +1,337 @@
-import React, { useState, useEffect, useMemo } from "react"
-import { FaCode, FaRandom } from "react-icons/fa"
-import CustomizedDialogs from "common/components/LightBox"
+import React, { useEffect, useMemo, useState } from "react"
+import { FaRandom } from "react-icons/fa"
 import PseudocodeViewer from "common/components/PseudocodeViewer"
-import VisualizerToolbar from "common/components/VisualizerToolbar"
-import useVisualizerControls from "common/hooks/useVisualizerControls"
 import {
   useVisualizerParams,
   parseIntParam,
 } from "common/hooks/useVisualizerParams"
 import { useUser } from "common/context/UserContext"
+import {
+  SORT_ALGORITHMS,
+  SORT_ALGORITHM_BY_ID,
+  isSortAlgorithmId,
+} from "common/algorithms/sorting"
+import type { SortAlgorithmId } from "common/algorithms/sorting"
+import {
+  ARRAY_PRESETS,
+  generateArray,
+  parseNumberList,
+  randomSeed,
+} from "common/helpers/random"
+import type { ArrayPreset } from "common/helpers/random"
+import {
+  recordFrames,
+  useFramePlayer,
+  FramePlayerControls,
+  addQuizzes,
+  sortQuiz,
+  QuizPrompt,
+  QuizToggle,
+  useQuizScore,
+} from "common/player"
+import SortBars, { SortLegend } from "./SortBars"
+import SortRace from "./SortRace"
+import ComplexityPanel from "./ComplexityPanel"
 import "./SortingVisualizer.module.scss"
 
 const TOPIC_ID = "algo/Sorting"
+type Mode = "visualize" | "race" | "complexity"
+const MODES: { id: Mode; label: string }[] = [
+  { id: "visualize", label: "Visualize" },
+  { id: "race", label: "Sort Race" },
+  { id: "complexity", label: "Complexity" },
+]
+const DEFAULT_RACE: SortAlgorithmId[] = [
+  "bubble",
+  "insertion",
+  "merge",
+  "quick",
+]
+const PARAM_DEFAULTS: Record<string, string> = {}
 
-type AlgoKey = "bubble" | "quick" | "merge"
+const isPreset = (v: string | undefined): v is ArrayPreset =>
+  ARRAY_PRESETS.some((p) => p.id === v)
 
 const SortingVisualizer = () => {
   const { markComplete } = useUser()
-  const [params, setParams] = useVisualizerParams({ size: "40" })
-  const arraySize = parseIntParam(params.size, 40, 10, 100)
-  const [array, setArray] = useState<number[]>([])
-  const [showPseudocode, setShowPseudocode] = useState(false)
-  const [activeAlgo, setActiveAlgo] = useState<AlgoKey | null>(null)
+  const [params, setParams] = useVisualizerParams(PARAM_DEFAULTS)
 
-  const {
-    isRunning,
-    isPaused,
-    speed,
-    setSpeed,
-    highlightedLine,
-    setHighlightedLine,
-    start,
-    stop,
-    pause,
-    resume,
-    step,
-    wait,
-  } = useVisualizerControls(60)
+  const mode: Mode = MODES.some((m) => m.id === params.mode)
+    ? (params.mode as Mode)
+    : "visualize"
+  const algoId: SortAlgorithmId = isSortAlgorithmId(params.algo ?? "")
+    ? (params.algo as SortAlgorithmId)
+    : "bubble"
+  const size = parseIntParam(params.size, mode === "race" ? 30 : 24, 5, 100)
+  const preset: ArrayPreset = isPreset(params.preset) ? params.preset : "random"
+  const [fallbackSeed] = useState(randomSeed)
+  const seed = parseIntParam(params.seed, fallbackSeed, 0)
+  const raceIds = useMemo<SortAlgorithmId[]>(() => {
+    const ids = (params.race ?? "").split(",").filter(isSortAlgorithmId)
+    return ids.length >= 2 ? ids : DEFAULT_RACE
+  }, [params.race])
 
-  const algoData: Record<
-    AlgoKey,
-    {
-      title: string
-      complexity: string
-      pseudocode: { text: string; indent: number }[]
-    }
-  > = {
-    bubble: {
-      title: "Bubble Sort",
-      complexity: "O(n²)",
-      pseudocode: [
-        { text: "function bubbleSort(array):", indent: 0 },
-        { text: "  n = length(array)", indent: 0 },
-        { text: "  for i from 0 to n-1:", indent: 0 },
-        { text: "    for j from 0 to n-i-2:", indent: 1 },
-        { text: "      if array[j] > array[j+1]:", indent: 2 },
-        { text: "        swap(array[j], array[j+1])", indent: 3 },
-      ],
-    },
-    quick: {
-      title: "Quick Sort",
-      complexity: "O(n log n)",
-      pseudocode: [
-        { text: "function quickSort(array, low, high):", indent: 0 },
-        { text: "  if low < high:", indent: 1 },
-        { text: "    pi = partition(array, low, high)", indent: 2 },
-        { text: "    quickSort(array, low, pi-1)", indent: 2 },
-        { text: "    quickSort(array, pi+1, high)", indent: 2 },
-      ],
-    },
-    merge: {
-      title: "Merge Sort",
-      complexity: "O(n log n)",
-      pseudocode: [
-        { text: "function mergeSort(array):", indent: 0 },
-        { text: "  if length(array) <= 1: return array", indent: 1 },
-        { text: "  mid = length(array) / 2", indent: 1 },
-        { text: "  left = mergeSort(array[0:mid])", indent: 1 },
-        { text: "  right = mergeSort(array[mid:end])", indent: 1 },
-        { text: "  return merge(left, right)", indent: 1 },
-      ],
-    },
-  }
-
-  const isSorted = useMemo(() => {
-    if (array.length === 0) return false
-    for (let i = 1; i < array.length; i++) {
-      if (array[i] < array[i - 1]) return false
-    }
-    return true
-  }, [array])
-
+  // Pin the seed in the URL so a shared link reproduces the same input.
   useEffect(() => {
-    generateRandomArray(arraySize)
-  }, [arraySize])
+    if (!params.seed && !params.data) setParams({ seed: String(seed) })
+  }, [params.seed, params.data, seed, setParams])
 
-  const setArraySize = (size: number) => {
-    setParams({ size: String(size) })
+  const customData = useMemo(
+    () =>
+      params.data ? parseNumberList(params.data, { min: 1, max: 999 }) : null,
+    [params.data]
+  )
+  const input = useMemo(() => customData ?? generateArray(size, seed, preset), [
+    customData,
+    size,
+    seed,
+    preset,
+  ])
+
+  const [customText, setCustomText] = useState(params.data ?? "")
+  const [customError, setCustomError] = useState<string | null>(null)
+
+  const algo = SORT_ALGORITHM_BY_ID[algoId]
+  const quizMode = params.quiz === "1"
+  const quiz = useQuizScore()
+  const frames = useMemo(() => {
+    if (mode !== "visualize") return []
+    const recorded = recordFrames(algo.run(input))
+    return quizMode ? addQuizzes(recorded, sortQuiz, 3) : recorded
+  }, [algo, input, mode, quizMode])
+  const [initialStep] = useState(() => parseIntParam(params.step, 0, 0))
+  const player = useFramePlayer(frames, {
+    initialSpeed: 60,
+    initialIndex: initialStep,
+    quizMode,
+    onFinish: () => markComplete(TOPIC_ID),
+  })
+
+  // Sync ?step= only while paused (avoids flooding history.replaceState).
+  useEffect(() => {
+    if (mode !== "visualize" || player.isPlaying) return
+    setParams({ step: player.index > 0 ? String(player.index) : null })
+  }, [mode, player.isPlaying, player.index, setParams])
+
+  const update = (u: Record<string, string | null>) =>
+    setParams({ step: null, ...u })
+
+  const shuffle = () => {
+    setCustomText("")
+    setCustomError(null)
+    update({ seed: String(randomSeed()), data: null })
   }
 
-  const generateRandomArray = (size: number) => {
-    if (isRunning) return
-    const newArray = Array.from(
-      { length: size },
-      () => Math.floor(Math.random() * 90) + 5
-    )
-    setArray(newArray)
-  }
-
-  const handleBubbleSort = async () => {
-    start()
-    setActiveAlgo("bubble")
-    const arr = [...array]
-    try {
-      setHighlightedLine(1)
-      await wait(undefined)
-      for (let i = 0; i < arr.length; i++) {
-        setHighlightedLine(2)
-        for (let j = 0; j < arr.length - i - 1; j++) {
-          setHighlightedLine(3)
-          if (arr[j] > arr[j + 1]) {
-            setHighlightedLine(4)
-            ;[arr[j], arr[j + 1]] = [arr[j + 1], arr[j]]
-            setArray([...arr])
-            setHighlightedLine(5)
-            await wait(undefined)
-          }
-        }
-      }
-    } catch (e) {
-      if ((e as Error).message !== "ALGORITHM_STOPPED") throw e
+  const applyCustom = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!customText.trim()) {
+      setCustomError(null)
+      update({ data: null })
+      return
     }
-    stop()
-    markComplete(TOPIC_ID)
+    const parsed = parseNumberList(customText, { min: 1, max: 999 })
+    if (!parsed) {
+      setCustomError("Enter up to 100 whole numbers between 1 and 999.")
+      return
+    }
+    setCustomError(null)
+    update({ data: parsed.join(",") })
   }
 
-  const handleQuickSort = async () => {
-    start()
-    setActiveAlgo("quick")
-    const arr = [...array]
-    try {
-      await quickSortInternal(arr, 0, arr.length - 1)
-    } catch (e) {
-      if ((e as Error).message !== "ALGORITHM_STOPPED") throw e
-    }
-    stop()
-    markComplete(TOPIC_ID)
+  const toggleRace = (id: SortAlgorithmId) => {
+    const next = raceIds.includes(id)
+      ? raceIds.filter((x) => x !== id)
+      : [...raceIds, id]
+    update({ race: next.join(",") })
   }
 
-  const quickSortInternal = async (
-    arr: number[],
-    low: number,
-    high: number
-  ) => {
-    if (low < high) {
-      setHighlightedLine(1)
-      const pi = await partition(arr, low, high)
-      setHighlightedLine(2)
-      await quickSortInternal(arr, low, pi - 1)
-      setHighlightedLine(3)
-      await quickSortInternal(arr, pi + 1, high)
-    }
-  }
-
-  const partition = async (arr: number[], low: number, high: number) => {
-    const pivot = arr[high]
-    let i = low - 1
-    for (let j = low; j < high; j++) {
-      if (arr[j] < pivot) {
-        i++
-        ;[arr[i], arr[j]] = [arr[j], arr[i]]
-        setArray([...arr])
-        await wait(undefined)
-      }
-    }
-    ;[arr[i + 1], arr[high]] = [arr[high], arr[i + 1]]
-    setArray([...arr])
-    await wait(undefined)
-    return i + 1
-  }
+  const state = player.frame?.state
 
   return (
-    <div className="sorting-visualizer container py-4">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="visualization-title mb-0">Sorting Visualizer 📊</h2>
-        <div className="d-flex gap-3 align-items-center">
-          {activeAlgo && (
-            <span className="badge bg-primary fs-6">
-              {algoData[activeAlgo].title}: {algoData[activeAlgo].complexity}
-            </span>
-          )}
-        </div>
-      </div>
-
-      <VisualizerToolbar
-        isRunning={isRunning}
-        isPaused={isPaused}
-        speed={speed}
-        onSpeedChange={setSpeed}
-        onPause={pause}
-        onResume={resume}
-        onStop={stop}
-        onStep={step}
-        onReset={() => generateRandomArray(arraySize)}
-        leftActions={
-          <>
-            <button
-              type="button"
-              className="btn btn-outline-info d-flex align-items-center gap-2"
-              onClick={() => {
-                if (!activeAlgo) setActiveAlgo("bubble")
-                setShowPseudocode(true)
-              }}
-            >
-              <FaCode /> Pseudocode
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary d-flex align-items-center gap-2"
-              onClick={() => generateRandomArray(arraySize)}
-              disabled={isRunning}
-            >
-              <FaRandom /> Generate
-            </button>
-          </>
-        }
-        centerActions={
-          <div className="btn-group">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={handleBubbleSort}
-              disabled={isRunning || isSorted}
-            >
-              Bubble
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={handleQuickSort}
-              disabled={isRunning || isSorted}
-            >
-              Quick
-            </button>
-          </div>
-        }
-        rightActions={
-          <div className="range-control">
-            <label className="small fw-bold d-block" htmlFor="array-size">
-              Size: {arraySize}
-            </label>
-            <input
-              id="array-size"
-              type="range"
-              className="form-range"
-              min="10"
-              max="100"
-              value={arraySize}
-              onChange={(e) => setArraySize(Number(e.target.value))}
-              disabled={isRunning}
-            />
-          </div>
-        }
-      />
-
-      <div className="array-container shadow-sm rounded">
-        {array.map((value, idx) => (
-          <div
-            key={`array-element-${idx}`}
-            className="array-bar"
-            style={{
-              height: `${value}%`,
-              width: `${100 / array.length}%`,
-              transition: array.length > 50 ? "none" : "height 0.2s",
-            }}
+    <div className="sorting-page">
+      <div className="sorting-tabs" role="tablist" aria-label="Sorting modes">
+        {MODES.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            role="tab"
+            aria-selected={mode === m.id}
+            className="btn btn-outline-primary"
+            onClick={() => update({ mode: m.id === "visualize" ? null : m.id })}
           >
-            {array.length < 25 && <span className="bar-value">{value}</span>}
-          </div>
+            {m.label}
+          </button>
         ))}
       </div>
 
-      <CustomizedDialogs
-        dialogConfig={{
-          open: showPseudocode,
-          title: activeAlgo
-            ? `${algoData[activeAlgo].title} - Logic`
-            : "Algorithm Pseudocode",
-          contentJSX: (
-            <PseudocodeViewer
-              pseudocode={activeAlgo ? algoData[activeAlgo].pseudocode : []}
-              title={
-                activeAlgo ? algoData[activeAlgo].title : "Select an algorithm"
-              }
-              highlightedLine={highlightedLine}
+      <form className="sorting-inputs" onSubmit={applyCustom}>
+        {mode === "visualize" && (
+          <div className="field">
+            <label htmlFor="sort-algo">Algorithm</label>
+            <select
+              id="sort-algo"
+              className="form-select form-select-sm"
+              value={algoId}
+              onChange={(e) => update({ algo: e.target.value })}
+            >
+              {SORT_ALGORITHMS.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+        <div className="field">
+          <label htmlFor="sort-preset">Input</label>
+          <select
+            id="sort-preset"
+            className="form-select form-select-sm"
+            value={preset}
+            disabled={Boolean(customData)}
+            onChange={(e) => update({ preset: e.target.value })}
+          >
+            {ARRAY_PRESETS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        {mode !== "complexity" && (
+          <div className="field">
+            <label htmlFor="sort-size">
+              Size: {customData?.length ?? size}
+            </label>
+            <input
+              id="sort-size"
+              type="range"
+              className="form-range"
+              min={5}
+              max={100}
+              value={size}
+              disabled={Boolean(customData)}
+              onChange={(e) => update({ size: e.target.value })}
             />
-          ),
-          close: {
-            callback: () => setShowPseudocode(false),
-          },
-        }}
-      />
+          </div>
+        )}
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm d-flex align-items-center gap-2"
+          onClick={shuffle}
+        >
+          <FaRandom /> New array
+        </button>
+        {mode !== "complexity" && (
+          <div className="field custom-field">
+            <label htmlFor="sort-custom">Custom input (optional)</label>
+            <div className="input-group input-group-sm">
+              <input
+                id="sort-custom"
+                className={`form-control ${customError ? "is-invalid" : ""}`}
+                placeholder="e.g. 42, 7, 19, 3, 88"
+                value={customText}
+                onChange={(e) => setCustomText(e.target.value)}
+                aria-describedby={customError ? "sort-custom-error" : undefined}
+              />
+              <button type="submit" className="btn btn-outline-primary">
+                Use
+              </button>
+            </div>
+            {customError && (
+              <div id="sort-custom-error" className="invalid-feedback">
+                {customError}
+              </div>
+            )}
+          </div>
+        )}
+      </form>
+
+      {mode === "visualize" && (
+        <>
+          <FramePlayerControls
+            player={player as never}
+            idPrefix="sort"
+            rightActions={
+              <QuizToggle
+                enabled={quizMode}
+                score={quiz.score}
+                onChange={(on) => {
+                  quiz.reset()
+                  update({ quiz: on ? "1" : null })
+                }}
+              />
+            }
+          />
+          {player.pendingQuiz && (
+            <QuizPrompt
+              quiz={player.pendingQuiz}
+              onAnswer={(id) => {
+                const ok = player.answerQuiz(id)
+                quiz.record(ok)
+                return ok
+              }}
+              onContinue={player.play}
+            />
+          )}
+          <div className="sorting-grid">
+            <div>
+              <SortBars state={state} maxValue={Math.max(1, ...input)} />
+              <SortLegend />
+            </div>
+            <aside>
+              <div className="sorting-stats">
+                <div className="sorting-stat">
+                  <div className="k">Comparisons</div>
+                  <div className="v">{state?.comparisons ?? 0}</div>
+                </div>
+                <div className="sorting-stat">
+                  <div className="k">Writes</div>
+                  <div className="v">{state?.writes ?? 0}</div>
+                </div>
+              </div>
+              <div className="sorting-info">
+                <strong>{algo.name}</strong>
+                <p className="mb-0 mt-1">{algo.summary}</p>
+                <table>
+                  <tbody>
+                    <tr>
+                      <td>Best / Avg / Worst</td>
+                      <td>
+                        {algo.best} / {algo.average} / {algo.worst}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Extra space</td>
+                      <td>{algo.space}</td>
+                    </tr>
+                    <tr>
+                      <td>Stable</td>
+                      <td>{algo.stable ? "Yes" : "No"}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <PseudocodeViewer
+                pseudocode={algo.pseudocode}
+                title={algo.name}
+                highlightedLine={player.frame?.line ?? -1}
+              />
+            </aside>
+          </div>
+        </>
+      )}
+
+      {mode === "race" && (
+        <SortRace
+          input={input}
+          selected={raceIds}
+          onToggle={toggleRace}
+          onFinish={() => markComplete(TOPIC_ID)}
+        />
+      )}
+
+      {mode === "complexity" && <ComplexityPanel preset={preset} seed={seed} />}
     </div>
   )
 }

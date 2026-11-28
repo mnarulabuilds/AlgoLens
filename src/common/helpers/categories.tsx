@@ -19,6 +19,8 @@ import {
   FaChartLine,
   FaMousePointer,
   FaRobot,
+  FaTable,
+  FaFont,
 } from "react-icons/fa"
 import { pages } from "routing/base/routes"
 
@@ -43,6 +45,8 @@ export const categoryIcons: Record<string, React.ReactNode> = {
   economics: <FaChartLine />,
   hci: <FaMousePointer />,
   robotics: <FaRobot />,
+  dp: <FaTable />,
+  strings: <FaFont />,
 }
 
 export const categoryDescriptions: Record<string, string> = {
@@ -86,6 +90,8 @@ export const categoryDescriptions: Record<string, string> = {
     "Laws and principles that predict how long tasks take and how users perceive UI layout.",
   robotics:
     "Kinematics, control, and grid-based planning for autonomous systems.",
+  dp:
+    "Break problems into overlapping subproblems and watch the table fill cell by cell — LCS, edit distance, knapsack, and more.",
 }
 
 export function getCategoryLabel(categoryTopic: string): string | undefined {

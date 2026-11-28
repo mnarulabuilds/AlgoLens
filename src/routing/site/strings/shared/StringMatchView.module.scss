@@ -1,0 +1,100 @@
+:global(.sm-strip) {
+  overflow-x: auto;
+  padding: 0.75rem;
+  background: var(--sim-stage-bg, #eef2ff);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+}
+:global(.sm-row) {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 4px;
+}
+:global(.sm-cell) {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+}
+:global(.sm-index .sm-cell) {
+  height: 1.2rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+:global(.sm-text) {
+  background: var(--card-bg);
+  border: 1px solid var(--border-subtle);
+}
+:global(.sm-pattern) {
+  background: #e0e7ff;
+  color: #1e1b4b;
+  border: 1px solid #6366f1;
+}
+:global(.sm-text.is-window) {
+  background: rgba(99, 102, 241, 0.15);
+}
+:global(.sm-text.is-found) {
+  box-shadow: inset 0 -4px 0 #10b981;
+}
+:global(.sm-cell.is-match),
+:global(.sm-pattern.is-matched) {
+  background: #a7f3d0;
+  color: #064e3b;
+  border-color: #10b981;
+}
+:global(.sm-cell.is-mismatch) {
+  background: #fecaca;
+  color: #7f1d1d;
+  border-color: #ef4444;
+}
+:global(.sm-lps) {
+  border-collapse: collapse;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+:global(.sm-lps th),
+:global(.sm-lps td) {
+  border: 1px solid var(--border-subtle);
+  padding: 0.2rem 0.5rem;
+  text-align: center;
+  min-width: 2rem;
+}
+:global(.sm-lps th) {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+:global(.sm-lps td.is-current) {
+  background: #f59e0b;
+  color: #111827;
+}
+:global(.sm-lps td.is-border) {
+  background: rgba(99, 102, 241, 0.2);
+}
+:global(.sm-hashes) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+:global(.sm-hashes p) {
+  grid-column: 1 / -1;
+}
+:global(.sm-hashes .k) {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+:global(.sm-hashes .v) {
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+:global(.sm-hashes .v.is-equal) {
+  color: #10b981;
+}

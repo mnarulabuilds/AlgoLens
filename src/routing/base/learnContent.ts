@@ -61,7 +61,11 @@ const DEFAULT_BY_CATEGORY: Record<string, LearnContent> = {
   databases: {
     summary:
       "Database visualizers explain caching, indexing, joins, and isolation — core concepts for backend and system design interviews.",
-    useCases: ["SQL optimization", "System design interviews", "Backend engineering"],
+    useCases: [
+      "SQL optimization",
+      "System design interviews",
+      "Backend engineering",
+    ],
   },
   statistics: {
     summary:
@@ -108,14 +112,127 @@ const DEFAULT_BY_CATEGORY: Record<string, LearnContent> = {
       "Robotics combines geometry, control theory, and search to move agents in the world.",
     useCases: ["Automation", "Autonomous vehicles intro"],
   },
+  strings: {
+    summary:
+      "String algorithms search, compare and transform text efficiently by reusing what earlier comparisons already revealed.",
+    useCases: ["Text search", "Bioinformatics", "Plagiarism detection"],
+  },
+  dp: {
+    summary:
+      "Dynamic programming solves a problem once per subproblem and stores the answer in a table, turning exponential recursion into polynomial time.",
+    useCases: ["Interview prep", "Optimisation problems"],
+  },
 }
 
 const TOPIC_CONTENT: Record<string, LearnContent> = {
+  "strings/KMP": {
+    summary:
+      "KMP first computes, for every pattern prefix, its longest border. During the search the text pointer only moves forward; a mismatch just shifts the pattern by that border.",
+    complexity: "O(n + m) time, O(m) space",
+    useCases: [
+      "grep-style search",
+      "DNA motif search",
+      "Streaming text matching",
+    ],
+  },
+  "strings/RabinKarp": {
+    summary:
+      "Rabin–Karp slides a window over the text, updating its hash in O(1). Characters are compared only when hashes agree — and you can watch spurious hits happen.",
+    complexity: "O(n + m) expected; O(n·m) worst case",
+    useCases: [
+      "Multi-pattern search",
+      "Plagiarism detection",
+      "Rolling checksums (rsync)",
+    ],
+  },
+  "algo/TopologicalSort": {
+    summary:
+      "Kahn's algorithm repeatedly removes a node with no incoming edges. It orders tasks so every prerequisite comes first, and detects cycles for free.",
+    complexity: "O(V + E)",
+    useCases: [
+      "Build systems",
+      "Course scheduling",
+      "Spreadsheet recalculation",
+    ],
+  },
+  "algo/StronglyConnected": {
+    summary:
+      "Kosaraju's algorithm runs DFS twice — once to get finish times, once on the reversed graph — to find groups where every node can reach every other.",
+    complexity: "O(V + E)",
+    useCases: ["Web graph analysis", "Deadlock detection", "2-SAT solving"],
+  },
+  "algo/BipartiteCheck": {
+    summary:
+      "Colour nodes alternately with BFS. If an edge ever joins two same-coloured nodes, the graph contains an odd cycle and is not bipartite.",
+    complexity: "O(V + E)",
+    useCases: [
+      "Matching problems",
+      "Scheduling with conflicts",
+      "Two-team assignment",
+    ],
+  },
+  "ds/HashTable": {
+    summary:
+      "Watch keys hash into buckets, then compare separate chaining with linear probing as the load factor rises and clusters form.",
+    complexity: "O(1) average insert/lookup; O(n) worst case",
+    useCases: ["Dictionaries and sets", "Caches", "Database indexes"],
+  },
+  "security/DiffieHellman": {
+    summary:
+      "Alice and Bob each keep a secret exponent, exchange only public values, and still arrive at the same shared key. Eve's view is shown in the middle.",
+    complexity: "O(log n) modular multiplications",
+    useCases: ["TLS handshakes", "SSH", "Signal / WhatsApp key agreement"],
+  },
+  "os/DeadlockDetection": {
+    summary:
+      "The detection algorithm hands free resources to any process whose request fits, reclaims what it held, and repeats. Whoever is left can never run.",
+    complexity: "O(m · n²)",
+    useCases: ["OS resource managers", "Database lock managers"],
+  },
+  "dp/LCS": {
+    summary:
+      "Fill a table where each cell holds the LCS length of two prefixes, then trace back diagonally through matches to recover the subsequence.",
+    complexity: "O(n·m) time and space",
+    useCases: [
+      "diff / version control",
+      "DNA sequence alignment",
+      "Plagiarism detection",
+    ],
+  },
+  "dp/EditDistance": {
+    summary:
+      "Each cell is the cheapest way to turn one prefix into another using inserts, deletes and replacements. The traceback lists the actual edits.",
+    complexity: "O(n·m) time and space",
+    useCases: ["Spell-checkers", "Fuzzy search", "Speech recognition scoring"],
+  },
+  "dp/Knapsack": {
+    summary:
+      "Row i, column c holds the best value using the first i items within capacity c. Each cell chooses between skipping or taking the item.",
+    complexity: "O(n·W) — pseudo-polynomial in the capacity",
+    useCases: ["Budget allocation", "Cargo loading", "Portfolio selection"],
+  },
+  "dp/CoinChange": {
+    summary:
+      "Build up the fewest coins for every amount from 0 to the target. Try coins [1, 3, 4] for 6 to see where a greedy choice would fail.",
+    complexity: "O(amount × coins)",
+    useCases: ["Making change", "Resource minimisation"],
+  },
+  "dp/LIS": {
+    summary:
+      "For each index, store the length of the longest increasing run ending there by extending any smaller earlier element.",
+    complexity: "O(n²) here; O(n log n) with patience sorting",
+    useCases: ["Trend detection", "Box stacking / scheduling problems"],
+  },
   "algo/Sorting": {
     summary:
-      "Sorting rearranges elements into order. Compare bubble, quick, and merge sort to see how divide-and-conquer and swapping strategies differ.",
-    complexity: "Bubble O(n²) · Quick O(n log n) avg · Merge O(n log n)",
-    useCases: ["Database indexing", "Search result ranking", "Data preprocessing"],
+      "Sorting rearranges elements into order. Step through nine algorithms forwards and backwards, race them side by side on the same input, and compare measured operation counts against their Big-O growth.",
+    complexity:
+      "O(n²): bubble, selection, insertion · O(n log n): merge, heap, quick (avg) · O(n + k): counting, radix",
+    useCases: [
+      "Database indexing",
+      "Search result ranking",
+      "Data preprocessing",
+    ],
   },
   "algo/AStarPathfinding": {
     summary:
@@ -124,17 +241,20 @@ const TOPIC_CONTENT: Record<string, LearnContent> = {
     useCases: ["Game AI navigation", "GPS routing", "Robot motion planning"],
   },
   "algo/BFSGraph": {
-    summary: "Breadth-first search explores a graph layer by layer, guaranteeing shortest paths in unweighted graphs.",
+    summary:
+      "Breadth-first search explores a graph layer by layer, guaranteeing shortest paths in unweighted graphs.",
     complexity: "O(V + E)",
     useCases: ["Social networks", "Maze solving", "Broadcast routing"],
   },
   "algo/DijkstraGraph": {
-    summary: "Dijkstra's algorithm finds shortest paths from a source in weighted graphs with non-negative edges.",
+    summary:
+      "Dijkstra's algorithm finds shortest paths from a source in weighted graphs with non-negative edges.",
     complexity: "O(E log V)",
     useCases: ["Maps", "Network routing", "Game pathfinding"],
   },
   "games/Game2048": {
-    summary: "2048 merges tiles with the same value. The game ends when the board fills with no valid moves.",
+    summary:
+      "2048 merges tiles with the same value. The game ends when the board fills with no valid moves.",
     useCases: ["Grid state management", "Move validation patterns"],
   },
   "physics/Optics": {
@@ -144,46 +264,57 @@ const TOPIC_CONTENT: Record<string, LearnContent> = {
     useCases: ["Understanding mirrors and lenses", "Physics lab demos"],
   },
   "ml/LinearRegression": {
-    summary: "Linear regression fits a line to data by minimizing squared error with gradient descent.",
+    summary:
+      "Linear regression fits a line to data by minimizing squared error with gradient descent.",
     complexity: "Training O(n) per epoch",
     useCases: ["Prediction", "Trend analysis", "Intro to supervised learning"],
   },
   "ml/GradientDescent": {
-    summary: "Gradient descent iteratively moves downhill on a loss surface by following the negative gradient.",
+    summary:
+      "Gradient descent iteratively moves downhill on a loss surface by following the negative gradient.",
     complexity: "O(n) per iteration",
     useCases: ["Training neural networks", "Optimization", "ML foundations"],
   },
   "ml/DecisionTrees": {
-    summary: "Decision trees split data on features to maximize information gain, creating interpretable rules.",
+    summary:
+      "Decision trees split data on features to maximize information gain, creating interpretable rules.",
     complexity: "Training O(n · m · log n) for n samples, m features",
     useCases: ["Classification", "Feature importance", "Explainable AI"],
   },
   "databases/LRUCache": {
-    summary: "LRU evicts the least recently used item when the cache is full — common in Memcached, Redis, and CPU caches.",
+    summary:
+      "LRU evicts the least recently used item when the cache is full — common in Memcached, Redis, and CPU caches.",
     useCases: ["Web caching", "Database buffer pools", "System design"],
   },
   "distributed/RaftConsensus": {
-    summary: "Raft elects a leader and replicates logs to achieve consensus in distributed systems.",
+    summary:
+      "Raft elects a leader and replicates logs to achieve consensus in distributed systems.",
     useCases: ["etcd", "Consul", "Distributed databases"],
   },
   "distributed/ConsistentHashing": {
-    summary: "Consistent hashing maps keys to nodes so adding/removing servers minimizes remapping.",
+    summary:
+      "Consistent hashing maps keys to nodes so adding/removing servers minimizes remapping.",
     useCases: ["Load balancers", "Distributed caches", "CDNs"],
   },
   "statistics/BayesTheorem": {
-    summary: "Bayes' theorem updates beliefs with new evidence: P(A|B) = P(B|A)P(A) / P(B).",
+    summary:
+      "Bayes' theorem updates beliefs with new evidence: P(A|B) = P(B|A)P(A) / P(B).",
     useCases: ["Medical testing", "Spam filtering", "ML priors"],
   },
   "compilers/Lexer": {
-    summary: "A lexer scans source code character-by-character and groups them into tokens for the parser.",
+    summary:
+      "A lexer scans source code character-by-character and groups them into tokens for the parser.",
     useCases: ["Building DSLs", "Syntax highlighting", "Compiler front-ends"],
   },
 }
 
 function buildAutoSummary(category: string, label: string): string {
-  const cleanLabel = label.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").trim()
+  const cleanLabel = label
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+    .trim()
   const categoryIntro =
-    DEFAULT_BY_CATEGORY[category]?.summary.split(".")[0] ?? "Interactive visualization"
+    DEFAULT_BY_CATEGORY[category]?.summary.split(".")[0] ??
+    "Interactive visualization"
   return `${cleanLabel}: ${categoryIntro.toLowerCase()}. Experiment with parameters and observe the behavior step by step.`
 }
 

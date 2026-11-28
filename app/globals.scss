@@ -1,6 +1,7 @@
 @use "../src/base/a11y-tokens";
 @use "../src/base/focus-a11y";
 @use "../src/base/visualizer-shell";
+@use "../src/base/utilities";
 
 * {
   box-sizing: border-box;

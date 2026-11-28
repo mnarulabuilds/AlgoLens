@@ -26,7 +26,16 @@
     "src/routing/base/routes.ts",
     "src/routing/base/routeTypes.ts",
     "src/routing/base/siteRegistry.ts",
-    "src/routing/site/algo/components/Sorting/index.tsx",
+    "src/routing/site/algo/components/Sorting/**/*",
+    "src/routing/site/dp/**/*",
+    "src/routing/site/strings/**/*",
+    "src/routing/site/algo/shared/**/*",
+    "src/routing/site/algo/components/TopologicalSort/**/*",
+    "src/routing/site/algo/components/StronglyConnected/**/*",
+    "src/routing/site/algo/components/BipartiteCheck/**/*",
+    "src/routing/site/ds/components/HashTable/**/*",
+    "src/routing/site/security/components/DiffieHellman/**/*",
+    "src/routing/site/os/components/DeadlockDetection/**/*",
     "src/vite-env.d.ts"
   ],
   "exclude": ["node_modules", "build"]

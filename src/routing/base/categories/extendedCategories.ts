@@ -3,6 +3,55 @@ import type { Category } from "../routeTypes"
 /** Categories added beyond the original AlgoLens catalog. */
 export const EXTENDED_CATEGORIES: Category[] = [
   {
+    topic: "strings",
+    label: "String Algorithms 🔤",
+    pages: [
+      {
+        topic: "KMP",
+        label: "Knuth–Morris–Pratt (KMP) 🔎",
+        difficulty: "advanced",
+      },
+      {
+        topic: "RabinKarp",
+        label: "Rabin–Karp Rolling Hash #️⃣",
+        difficulty: "intermediate",
+      },
+    ],
+  },
+  {
+    topic: "dp",
+    label: "Dynamic Programming 🧩",
+    pages: [
+      {
+        topic: "CoinChange",
+        label: "Coin Change 🪙",
+        difficulty: "beginner",
+      },
+      {
+        topic: "LIS",
+        label: "Longest Increasing Subsequence 📈",
+        difficulty: "intermediate",
+      },
+      {
+        topic: "LCS",
+        label: "Longest Common Subsequence 🧬",
+        difficulty: "intermediate",
+      },
+      {
+        topic: "EditDistance",
+        label: "Edit Distance ✏️",
+        difficulty: "intermediate",
+        prerequisites: ["dp/LCS"],
+      },
+      {
+        topic: "Knapsack",
+        label: "0/1 Knapsack 🎒",
+        difficulty: "advanced",
+        prerequisites: ["dp/CoinChange"],
+      },
+    ],
+  },
+  {
     topic: "graphics",
     label: "Computer Graphics 🖥️",
     pages: [

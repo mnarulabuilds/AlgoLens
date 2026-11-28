@@ -1,0 +1,56 @@
+:global(.ht-table) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  background: var(--sim-stage-bg, #eef2ff);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.5rem;
+}
+:global(.ht-row) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 4px 6px;
+  border-radius: 6px;
+  min-height: 2.4rem;
+}
+:global(.ht-row.is-home) {
+  background: rgba(99, 102, 241, 0.15);
+}
+:global(.ht-row.is-probe) {
+  outline: 2px solid #f59e0b;
+}
+:global(.ht-index) {
+  width: 2rem;
+  text-align: right;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+:global(.ht-cells) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+:global(.ht-key) {
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-subtle);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+:global(.ht-key.is-new) {
+  background: #a7f3d0;
+  color: #064e3b;
+  border-color: #10b981;
+}
+:global(.ht-empty) {
+  color: var(--text-muted);
+}
+:global(.ht-arrow) {
+  color: var(--text-muted);
+}

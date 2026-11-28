@@ -38,6 +38,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check bundle size
+        run: npm run check:bundle
+
       - name: Build (GitHub Pages base path)
         run: GITHUB_PAGES=true npm run build
 

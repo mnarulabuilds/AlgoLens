@@ -96,3 +96,12 @@
     transform: scale(1.1);
   }
 }
+
+:global(.palette-button) {
+  font-size: 1.2rem;
+}
+@media (max-width: 600px) {
+  :global(.palette-button) {
+    display: none;
+  }
+}

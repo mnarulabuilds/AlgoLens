@@ -1,0 +1,84 @@
+:global(.cmdk-backdrop) {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 12vh;
+}
+:global(.cmdk) {
+  width: min(640px, 92vw);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  border: var(--card-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+:global(.cmdk-input) {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 1rem 1.1rem;
+  font-size: 1.05rem;
+  background: transparent;
+  color: inherit;
+  outline: none;
+}
+:global(.cmdk-list) {
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+:global(.cmdk-group) {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding: 0.6rem 0.7rem 0.25rem;
+}
+:global(.cmdk-item) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.45rem;
+  cursor: pointer;
+}
+:global(.cmdk-item.is-active) {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+}
+:global(.cmdk-item.is-active .cmdk-hint) {
+  color: inherit;
+  opacity: 0.85;
+}
+:global(.cmdk-hint) {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+:global(.cmdk-empty) {
+  padding: 1rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+:global(.cmdk-footer) {
+  border-top: 1px solid var(--border-subtle);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+:global(.cmdk-footer kbd) {
+  background: rgba(128, 128, 128, 0.2);
+  color: inherit;
+  border-radius: 4px;
+  padding: 0.05rem 0.35rem;
+  font-size: 0.7rem;
+  margin-right: 0.15rem;
+}

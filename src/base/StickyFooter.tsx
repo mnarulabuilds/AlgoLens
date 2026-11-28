@@ -1,12 +1,11 @@
 import React, { lazy, useState, Suspense } from "react"
-import PropTypes from "prop-types"
 import constants from "common/helpers/constants"
 
 const LightBox = lazy(() => import("common/components/LightBox"))
 const BugReportForm = lazy(() => import("common/components/BugReportForm"))
 
-function ScrollTop(props) {
-  const { children, window } = props
+function ScrollTop(props: { children: React.ReactNode }) {
+  const { children } = props
   const [trigger, setTrigger] = useState(false)
 
   React.useEffect(() => {
@@ -56,11 +55,7 @@ function ScrollTop(props) {
   )
 }
 
-ScrollTop.propTypes = {
-  children: PropTypes.node.isRequired,
-}
-
-function Copyright({ brandName }) {
+function Copyright({ brandName }: { brandName: string }) {
   return (
     <div
       style={{
@@ -84,10 +79,6 @@ function Copyright({ brandName }) {
   )
 }
 
-Copyright.propTypes = {
-  brandName: PropTypes.string.isRequired,
-}
-
 export default function StickyFooter(props) {
   const [dialogConfig, setDialogConfig] = useState(null)
 
@@ -97,7 +88,7 @@ export default function StickyFooter(props) {
     setDialogConfig({
       title: "Report a Bug",
       open: {
-        callback: () => { },
+        callback: () => {},
       },
       close: {
         callback: () => setDialogConfig(null),
@@ -155,8 +146,12 @@ export default function StickyFooter(props) {
             boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
           }}
           onClick={openBugReport}
-          onMouseEnter={(e) => ((e.target as HTMLElement).style.transform = "scale(1.05)")}
-          onMouseLeave={(e) => ((e.target as HTMLElement).style.transform = "scale(1)")}
+          onMouseEnter={(e) =>
+            ((e.target as HTMLElement).style.transform = "scale(1.05)")
+          }
+          onMouseLeave={(e) =>
+            ((e.target as HTMLElement).style.transform = "scale(1)")
+          }
         >
           Report A Bug
         </button>

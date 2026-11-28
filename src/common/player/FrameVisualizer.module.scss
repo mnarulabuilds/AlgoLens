@@ -1,0 +1,111 @@
+:global(.frame-viz) {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+  color: var(--text-primary);
+}
+:global(.frame-viz-inputs) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: 0.5rem;
+}
+:global(.frame-viz-field) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 150px;
+}
+:global(.frame-viz-field label) {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+:global(.frame-viz-inputs .form-control),
+:global(.frame-viz-inputs .form-select) {
+  background-color: var(--input-bg);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+:global(.frame-viz-inputs .invalid-feedback) {
+  display: block;
+}
+:global(.frame-viz-grid) {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  :global(.frame-viz-grid) {
+    grid-template-columns: 1fr;
+  }
+}
+:global(.frame-viz-main) {
+  min-width: 0;
+}
+:global(.frame-viz-info) {
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+:global(.frame-viz-complexity span) {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+:global(.frame-viz-complexity code) {
+  color: var(--accent-text);
+}
+:global(.viz-panel) {
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+}
+:global(.viz-panel h3) {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 0 0 0.5rem;
+}
+:global(.viz-chips) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-height: 1.8rem;
+}
+:global(.viz-chip) {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--surface-bg);
+  border: 1px solid var(--border-subtle);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+:global(.viz-result) {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.5rem;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  font-weight: 700;
+  text-align: center;
+}
+:global(.viz-result.is-bad) {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.5);
+}

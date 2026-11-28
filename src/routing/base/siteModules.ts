@@ -431,6 +431,42 @@ export const siteModules: Record<string, SiteModuleLoader> = {
     import(
       "../site/statistics/components/MarkovChains/index"
     ) as Promise<SiteModule>,
+  [siteModuleImportPath("site/dp/components/CoinChange")]: () =>
+    import("../site/dp/components/CoinChange/index") as Promise<SiteModule>,
+  [siteModuleImportPath("site/dp/components/LIS")]: () =>
+    import("../site/dp/components/LIS/index") as Promise<SiteModule>,
+  [siteModuleImportPath("site/dp/components/LCS")]: () =>
+    import("../site/dp/components/LCS/index") as Promise<SiteModule>,
+  [siteModuleImportPath("site/dp/components/EditDistance")]: () =>
+    import("../site/dp/components/EditDistance/index") as Promise<SiteModule>,
+  [siteModuleImportPath("site/dp/components/Knapsack")]: () =>
+    import("../site/dp/components/Knapsack/index") as Promise<SiteModule>,
+  [siteModuleImportPath("site/algo/components/TopologicalSort")]: () =>
+    import(
+      "../site/algo/components/TopologicalSort/index"
+    ) as Promise<SiteModule>,
+  [siteModuleImportPath("site/algo/components/StronglyConnected")]: () =>
+    import(
+      "../site/algo/components/StronglyConnected/index"
+    ) as Promise<SiteModule>,
+  [siteModuleImportPath("site/algo/components/BipartiteCheck")]: () =>
+    import(
+      "../site/algo/components/BipartiteCheck/index"
+    ) as Promise<SiteModule>,
+  [siteModuleImportPath("site/ds/components/HashTable")]: () =>
+    import("../site/ds/components/HashTable/index") as Promise<SiteModule>,
+  [siteModuleImportPath("site/os/components/DeadlockDetection")]: () =>
+    import(
+      "../site/os/components/DeadlockDetection/index"
+    ) as Promise<SiteModule>,
+  [siteModuleImportPath("site/security/components/DiffieHellman")]: () =>
+    import(
+      "../site/security/components/DiffieHellman/index"
+    ) as Promise<SiteModule>,
+  [siteModuleImportPath("site/strings/components/KMP")]: () =>
+    import("../site/strings/components/KMP/index") as Promise<SiteModule>,
+  [siteModuleImportPath("site/strings/components/RabinKarp")]: () =>
+    import("../site/strings/components/RabinKarp/index") as Promise<SiteModule>,
 }
 
 export async function loadSiteModule(sitePath: string): Promise<SiteModule> {

@@ -13,8 +13,7 @@ import {
   Button,
 } from "common/components/Ui"
 import DetailsPane from "./DetailsPane"
-import { SketchPicker } from "react-color"
-import type { ColorResult } from "react-color"
+import { HexColorPicker, HexColorInput } from "react-colorful"
 
 const CanvasImage = lazy(() => import("./CanvasImage"))
 
@@ -22,8 +21,8 @@ const FloodFill = () => {
   const [alert, setAlert] = useState<string | null>(null)
   const [background, setBackground] = useState("#fff")
 
-  const handleChangeComplete = useCallback((color: ColorResult) => {
-    setBackground(color.hex)
+  const handleChangeComplete = useCallback((hex: string) => {
+    setBackground(hex)
   }, [])
 
   const getClearedCanvas = useCallback(() => {
@@ -95,10 +94,19 @@ const FloodFill = () => {
           </Card>
         </Col>
         <Col sm={6}>
-          <SketchPicker
-            color={background}
-            onChangeComplete={handleChangeComplete}
-          />
+          <div>
+            <HexColorPicker
+              color={background}
+              onChange={handleChangeComplete}
+            />
+            <HexColorInput
+              color={background}
+              onChange={handleChangeComplete}
+              prefixed
+              aria-label="Fill colour hex value"
+              style={{ marginTop: 8, width: 200 }}
+            />
+          </div>
         </Col>
       </Row>
       <Row>
