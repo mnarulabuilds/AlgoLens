@@ -73,6 +73,12 @@ export default function useFramePlayer<S>(
   const indexRef = useRef(index)
   indexRef.current = index
   useEffect(() => {
+    const start = clampIndex(initialIndex, frames.length)
+    if (frames.length > 1 && start === frames.length - 1) {
+      onFinishRef.current?.()
+    }
+  }, [])
+  useEffect(() => {
     if (lastReported.current === index) return
     lastReported.current = index
     onIndexChangeRef.current?.(index)

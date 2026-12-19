@@ -146,6 +146,14 @@ describe("useFramePlayer", () => {
     expect(r).toBe(false)
   })
 
+  it("calls onFinish when opened on the last frame", () => {
+    const onFinish = vi.fn()
+    renderHook(() =>
+      useFramePlayer(makeFrames(4), { initialIndex: 3, onFinish })
+    )
+    expect(onFinish).toHaveBeenCalledTimes(1)
+  })
+
   it("does nothing when there are no frames", () => {
     const { result } = renderHook(() => useFramePlayer<number>([]))
     act(() => result.current.play())

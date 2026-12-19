@@ -1,5 +1,6 @@
 import React, { useState } from "react"
-import { evaluate, format } from "mathjs"
+import { evaluate } from "mathjs"
+import { formatCalculatorValue } from "common/helpers/calculatorFormat"
 import "./Calculator.module.scss"
 
 const Calculator = () => {
@@ -25,12 +26,7 @@ const Calculator = () => {
         setResult("Error")
         return
       }
-      const value = evaluate(input)
-      if (value === undefined) {
-        setResult("Error")
-        return
-      }
-      setResult(String(format(value, { precision: 14 })))
+      setResult(formatCalculatorValue(evaluate(input)))
     } catch {
       setResult("Error")
     }

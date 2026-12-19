@@ -9,6 +9,7 @@ const Heap = () => {
   const [animatingIndices, setAnimatingIndices] = useState([])
   const [comparingIndices, setComparingIndices] = useState([])
   const [lastOperation, setLastOperation] = useState("")
+  const [busy, setBusy] = useState(false)
   const markComplete = useMarkComplete("ds/Heap")
 
   // Initialize with sample data
@@ -111,23 +112,35 @@ const Heap = () => {
   }
 
   const handleInsert = async () => {
-    if (!inputValue.trim()) return
+    if (busy) return
+    if (!inputValue.trim()) {
+      setLastOperation("Enter a whole number to insert")
+      return
+    }
 
     const value = parseInt(inputValue, 10)
-    if (isNaN(value)) return
+    if (isNaN(value)) {
+      setLastOperation("Enter a whole number to insert")
+      return
+    }
 
     const newArray = [...heapArray, value]
+    setBusy(true)
     setHeapArray(newArray)
     setInputValue("")
     setLastOperation(`Inserted ${value}`)
 
-    await sleep(500)
-    await bubbleUp(newArray, newArray.length - 1)
-    markComplete()
+    try {
+      await sleep(500)
+      await bubbleUp(newArray, newArray.length - 1)
+      markComplete()
+    } finally {
+      setBusy(false)
+    }
   }
 
   const handleExtract = async () => {
-    if (heapArray.length === 0) return
+    if (busy || heapArray.length === 0) return
 
     const extractedValue = heapArray[0]
 
@@ -141,26 +154,38 @@ const Heap = () => {
     const newArray = [...heapArray]
     newArray[0] = newArray[newArray.length - 1]
     newArray.pop()
+    setBusy(true)
     setHeapArray(newArray)
     setLastOperation(`Extracted ${extractedValue}`)
 
-    await sleep(500)
-    await bubbleDown(newArray, 0)
+    try {
+      await sleep(500)
+      await bubbleDown(newArray, 0)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const handleBuildHeap = async () => {
+    if (busy) return
     const arr = [...heapArray]
+    setBusy(true)
     setLastOperation("Building heap from array...")
 
-    // Start from last non-leaf node
-    for (let i = Math.floor(arr.length / 2) - 1; i >= 0; i--) {
-      await bubbleDown(arr, i)
-    }
+    try {
+      // Start from last non-leaf node
+      for (let i = Math.floor(arr.length / 2) - 1; i >= 0; i--) {
+        await bubbleDown(arr, i)
+      }
 
-    setLastOperation("Heap built successfully!")
+      setLastOperation("Heap built successfully!")
+    } finally {
+      setBusy(false)
+    }
   }
 
   const handleClear = () => {
+    if (busy) return
     setHeapArray([])
     setLastOperation("Heap cleared")
     setAnimatingIndices([])
@@ -168,6 +193,7 @@ const Heap = () => {
   }
 
   const handleRandomize = () => {
+    if (busy) return
     const randomArray = Array.from({ length: 7 }, () =>
       Math.floor(Math.random() * 100)
     )
@@ -176,6 +202,7 @@ const Heap = () => {
   }
 
   const toggleHeapType = () => {
+    if (busy) return
     setHeapType((prev) => (prev === "min" ? "max" : "min"))
     setLastOperation(`Switched to ${heapType === "min" ? "Max" : "Min"} Heap`)
   }
@@ -292,7 +319,11 @@ const Heap = () => {
 
       {/* Heap Type Toggle */}
       <div className={styles.toggleSection}>
-        <button onClick={toggleHeapType} className={styles.toggleButton}>
+        <button
+          onClick={toggleHeapType}
+          className={styles.toggleButton}
+          disabled={busy}
+        >
           Switch to {heapType === "min" ? "Max" : "Min"} Heap
         </button>
         <p className={styles.heapDescription}>
@@ -312,21 +343,42 @@ const Heap = () => {
             placeholder="Enter value"
             className={styles.input}
             onKeyPress={(e) => e.key === "Enter" && handleInsert()}
+            disabled={busy}
           />
-          <button onClick={handleInsert} className={styles.btnPrimary}>
+          <button
+            onClick={handleInsert}
+            className={styles.btnPrimary}
+            disabled={busy}
+          >
             Insert
           </button>
         </div>
-        <button onClick={handleExtract} className={styles.btnSecondary}>
+        <button
+          onClick={handleExtract}
+          className={styles.btnSecondary}
+          disabled={busy}
+        >
           Extract {heapType === "min" ? "Min" : "Max"}
         </button>
-        <button onClick={handleBuildHeap} className={styles.btnSecondary}>
+        <button
+          onClick={handleBuildHeap}
+          className={styles.btnSecondary}
+          disabled={busy}
+        >
           Heapify
         </button>
-        <button onClick={handleRandomize} className={styles.btnSecondary}>
+        <button
+          onClick={handleRandomize}
+          className={styles.btnSecondary}
+          disabled={busy}
+        >
           Random Array
         </button>
-        <button onClick={handleClear} className={styles.btnDanger}>
+        <button
+          onClick={handleClear}
+          className={styles.btnDanger}
+          disabled={busy}
+        >
           Clear
         </button>
       </div>

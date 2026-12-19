@@ -28,7 +28,7 @@ const Fibonacci = () => {
   const generateSequence = (input: number) => {
     if (!Number.isFinite(input) || input < 2) {
       setAlert({
-        text: "Input should be a whole number greater than 2",
+        text: "Input should be a whole number of at least 2",
         type: "danger",
       })
     } else {

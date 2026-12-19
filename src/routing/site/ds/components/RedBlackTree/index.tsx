@@ -263,18 +263,31 @@ const RedBlackTreeVisualizer = () => {
   const [animationSteps, setAnimationSteps] = useState<RBAnimationStep[]>([])
   const [currentStepIndex, setCurrentStepIndex] = useState(-1)
   const [highlightedNodes, setHighlightedNodes] = useState<number[]>([])
+  const [status, setStatus] = useState("")
 
   const handleInsert = () => {
-    if (!inputValue.trim()) return
+    if (!inputValue.trim()) {
+      setStatus("Enter a whole number to insert")
+      return
+    }
 
     const value = parseInt(inputValue, 10)
-    if (isNaN(value)) return
+    if (isNaN(value)) {
+      setStatus("Enter a whole number to insert")
+      return
+    }
 
-    const steps = tree.insert(value)
-    setTree(tree.clone())
+    const next = tree.clone()
+    const steps = next.insert(value)
+    if (steps.length === 0) {
+      setStatus(`${value} is already in the tree`)
+      return
+    }
+    setTree(next)
     setAnimationSteps(steps)
     setCurrentStepIndex(0)
     setInputValue("")
+    setStatus("")
 
     // Highlight first step
     if (steps.length > 0) {
@@ -315,6 +328,7 @@ const RedBlackTreeVisualizer = () => {
     setAnimationSteps([])
     setCurrentStepIndex(-1)
     setHighlightedNodes([])
+    setStatus("")
   }
 
   const handleSample = () => {
@@ -325,6 +339,7 @@ const RedBlackTreeVisualizer = () => {
     setAnimationSteps([])
     setCurrentStepIndex(-1)
     setHighlightedNodes([])
+    setStatus("Loaded sample tree")
   }
 
   const renderTree = (
@@ -450,6 +465,11 @@ const RedBlackTreeVisualizer = () => {
           Clear Tree
         </button>
       </div>
+      {status && (
+        <p className={styles.stepMessage} role="status">
+          {status}
+        </p>
+      )}
 
       {/* Animation Controls */}
       {animationSteps.length > 0 && (

@@ -1,15 +1,15 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import React from 'react';
-import { UserProvider, useUser } from '../common/context/UserContext';
+import { describe, it, expect } from "vitest"
+import { render, screen, act } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import React from "react"
+import { UserProvider, useUser } from "../common/context/UserContext"
 
 const topic = {
-  id: 'algo/Sorting',
-  label: 'Sorting 📊',
-  category: 'Algorithms 🧠',
-  route: '/algo/Sorting',
-};
+  id: "algo/Sorting",
+  label: "Sorting 📊",
+  category: "Algorithms 🧠",
+  route: "/algo/Sorting",
+}
 
 function TestConsumer() {
   const {
@@ -23,9 +23,9 @@ function TestConsumer() {
     markComplete,
     isComplete,
     getStats,
-  } = useUser();
+  } = useUser()
 
-  const stats = getStats();
+  const stats = getStats()
 
   return (
     <div>
@@ -52,107 +52,126 @@ function TestConsumer() {
         Clear recent
       </button>
     </div>
-  );
+  )
 }
 
-describe('UserContext', () => {
-  it('adds and removes favorites', async () => {
-    const user = userEvent.setup();
+describe("UserContext", () => {
+  it("adds and removes favorites", async () => {
+    const user = userEvent.setup()
     render(
       <UserProvider>
         <TestConsumer />
       </UserProvider>
-    );
+    )
 
-    expect(screen.getByTestId('fav-count')).toHaveTextContent('0');
-    await user.click(screen.getByText('Add favorite'));
-    expect(screen.getByTestId('fav-count')).toHaveTextContent('1');
-    expect(screen.getByTestId('is-fav')).toHaveTextContent('true');
+    expect(screen.getByTestId("fav-count")).toHaveTextContent("0")
+    await user.click(screen.getByText("Add favorite"))
+    expect(screen.getByTestId("fav-count")).toHaveTextContent("1")
+    expect(screen.getByTestId("is-fav")).toHaveTextContent("true")
 
-    await user.click(screen.getByText('Remove favorite'));
-    expect(screen.getByTestId('fav-count')).toHaveTextContent('0');
-  });
+    await user.click(screen.getByText("Remove favorite"))
+    expect(screen.getByTestId("fav-count")).toHaveTextContent("0")
+  })
 
-  it('tracks recently viewed topics', async () => {
-    const user = userEvent.setup();
+  it("tracks recently viewed topics", async () => {
+    const user = userEvent.setup()
     render(
       <UserProvider>
         <TestConsumer />
       </UserProvider>
-    );
+    )
 
     await act(async () => {
-      await user.click(screen.getByText('Track view'));
-    });
+      await user.click(screen.getByText("Track view"))
+    })
 
-    expect(screen.getByTestId('recent-count')).toHaveTextContent('1');
-    expect(screen.getByTestId('recent-top')).toHaveTextContent('algo/Sorting');
-  });
+    expect(screen.getByTestId("recent-count")).toHaveTextContent("1")
+    expect(screen.getByTestId("recent-top")).toHaveTextContent("algo/Sorting")
+  })
 
-  it('does not duplicate recently viewed when the same topic is tracked again', async () => {
-    const user = userEvent.setup();
+  it("does not duplicate recently viewed when the same topic is tracked again", async () => {
+    const user = userEvent.setup()
     render(
       <UserProvider>
         <TestConsumer />
       </UserProvider>
-    );
+    )
 
-    await user.click(screen.getByText('Track view'));
-    await user.click(screen.getByText('Track view'));
+    await user.click(screen.getByText("Track view"))
+    await user.click(screen.getByText("Track view"))
 
-    expect(screen.getByTestId('recent-count')).toHaveTextContent('1');
-  });
+    expect(screen.getByTestId("recent-count")).toHaveTextContent("1")
+  })
 
-  it('clears recently viewed topics', async () => {
-    const user = userEvent.setup();
+  it("clears recently viewed topics", async () => {
+    const user = userEvent.setup()
     render(
       <UserProvider>
         <TestConsumer />
       </UserProvider>
-    );
+    )
 
-    await user.click(screen.getByText('Track view'));
-    await user.click(screen.getByText('Clear recent'));
+    await user.click(screen.getByText("Track view"))
+    await user.click(screen.getByText("Clear recent"))
 
-    expect(screen.getByTestId('recent-count')).toHaveTextContent('0');
-  });
+    expect(screen.getByTestId("recent-count")).toHaveTextContent("0")
+  })
 
-  it('returns favorite stats', async () => {
-    const user = userEvent.setup();
+  it("returns favorite stats", async () => {
+    const user = userEvent.setup()
     render(
       <UserProvider>
         <TestConsumer />
       </UserProvider>
-    );
+    )
 
-    await user.click(screen.getByText('Add favorite'));
-    expect(screen.getByTestId('categories-explored')).toHaveTextContent('1');
-  });
+    await user.click(screen.getByText("Add favorite"))
+    expect(screen.getByTestId("categories-explored")).toHaveTextContent("1")
+  })
 
-  it('tracks completed visualizers', async () => {
-    const user = userEvent.setup();
+  it("restores completed topics after remounting", async () => {
+    localStorage.setItem("algolens_completed", JSON.stringify(["algo/Sorting"]))
+    const first = render(
+      <UserProvider>
+        <TestConsumer />
+      </UserProvider>
+    )
+    expect(await screen.findByTestId("is-complete")).toHaveTextContent("true")
+    first.unmount()
+
     render(
       <UserProvider>
         <TestConsumer />
       </UserProvider>
-    );
+    )
+    expect(await screen.findByTestId("completed-count")).toHaveTextContent("1")
+    expect(localStorage.getItem("algolens_completed")).toContain("algo/Sorting")
+  })
 
-    await user.click(screen.getByText('Mark complete'));
-    expect(screen.getByTestId('completed-count')).toHaveTextContent('1');
-    expect(screen.getByTestId('is-complete')).toHaveTextContent('true');
-  });
-
-  it('ignores duplicate favorite additions', async () => {
-    const user = userEvent.setup();
+  it("tracks completed visualizers", async () => {
+    const user = userEvent.setup()
     render(
       <UserProvider>
         <TestConsumer />
       </UserProvider>
-    );
+    )
 
-    await user.click(screen.getByText('Add favorite'));
-    await user.click(screen.getByText('Add favorite'));
+    await user.click(screen.getByText("Mark complete"))
+    expect(screen.getByTestId("completed-count")).toHaveTextContent("1")
+    expect(screen.getByTestId("is-complete")).toHaveTextContent("true")
+  })
 
-    expect(screen.getByTestId('fav-count')).toHaveTextContent('1');
-  });
-});
+  it("ignores duplicate favorite additions", async () => {
+    const user = userEvent.setup()
+    render(
+      <UserProvider>
+        <TestConsumer />
+      </UserProvider>
+    )
+
+    await user.click(screen.getByText("Add favorite"))
+    await user.click(screen.getByText("Add favorite"))
+
+    expect(screen.getByTestId("fav-count")).toHaveTextContent("1")
+  })
+})

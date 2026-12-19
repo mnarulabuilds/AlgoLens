@@ -26,4 +26,18 @@ describe("useCalculatorState", () => {
     act(() => result.current.handleButtonClick("="))
     expect(result.current.display).toBe("Error")
   })
+
+  it("treats empty input and division by zero as errors", () => {
+    const { result } = renderHook(() => useCalculatorState())
+
+    act(() => result.current.handleButtonClick("="))
+    expect(result.current.display).toBe("Error")
+
+    act(() => result.current.handleButtonClick("C"))
+    act(() => result.current.handleButtonClick("1"))
+    act(() => result.current.handleButtonClick(" / "))
+    act(() => result.current.handleButtonClick("0"))
+    act(() => result.current.handleButtonClick("="))
+    expect(result.current.display).toBe("Error")
+  })
 })

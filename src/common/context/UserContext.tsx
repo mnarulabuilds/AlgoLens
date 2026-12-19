@@ -96,6 +96,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
   const [favorites, setFavorites] = useState<Favorite[]>([])
   const [recentlyViewed, setRecentlyViewed] = useState<RecentlyViewed[]>([])
   const [completedTopics, setCompletedTopics] = useState<string[]>([])
+  const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
     const savedUser = readStoredJson<User>(userDataStore, STORAGE_KEYS.user)
@@ -113,26 +114,59 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
     )
 
     if (savedUser) setUser(savedUser)
-    if (savedFavorites) setFavorites(savedFavorites)
-    if (savedRecent) setRecentlyViewed(savedRecent)
-    if (savedCompleted) setCompletedTopics(savedCompleted)
+    if (savedFavorites) {
+      setFavorites((current) =>
+        current.length === 0
+          ? savedFavorites
+          : [
+              ...savedFavorites,
+              ...current.filter(
+                (item) => !savedFavorites.some((saved) => saved.id === item.id)
+              ),
+            ]
+      )
+    }
+    if (savedRecent) {
+      setRecentlyViewed((current) =>
+        current.length === 0
+          ? savedRecent
+          : [
+              ...current,
+              ...savedRecent.filter(
+                (item) => !current.some((seen) => seen.id === item.id)
+              ),
+            ].slice(0, 20)
+      )
+    }
+    if (savedCompleted) {
+      setCompletedTopics((current) =>
+        current.length === 0
+          ? savedCompleted
+          : Array.from(new Set([...savedCompleted, ...current]))
+      )
+    }
+    setHydrated(true)
   }, [])
 
   useEffect(() => {
+    if (!hydrated) return
     writeStoredJson(userDataStore, STORAGE_KEYS.user, user)
-  }, [user])
+  }, [hydrated, user])
 
   useEffect(() => {
+    if (!hydrated) return
     writeStoredJson(userDataStore, STORAGE_KEYS.favorites, favorites)
-  }, [favorites])
+  }, [hydrated, favorites])
 
   useEffect(() => {
+    if (!hydrated) return
     writeStoredJson(userDataStore, STORAGE_KEYS.recent, recentlyViewed)
-  }, [recentlyViewed])
+  }, [hydrated, recentlyViewed])
 
   useEffect(() => {
+    if (!hydrated) return
     writeStoredJson(userDataStore, STORAGE_KEYS.completed, completedTopics)
-  }, [completedTopics])
+  }, [hydrated, completedTopics])
 
   const updateUser = useCallback((userData: Partial<User>) => {
     setUser((prev) => ({ ...prev, ...userData }))

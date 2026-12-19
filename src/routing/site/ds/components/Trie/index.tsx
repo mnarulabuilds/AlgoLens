@@ -12,7 +12,9 @@ const TrieVisualizer = () => {
 
   useEffect(() => {
     const canvas = canvasRef.current
+    if (!canvas) return
     const ctx = canvas.getContext("2d")
+    if (!ctx) return
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     renderTrie()
   }, [trie, highlightPath])
@@ -20,8 +22,9 @@ const TrieVisualizer = () => {
   const handleInsert = useCallback(() => {
     if (inputValue.trim()) {
       setTrie((currentTrie) => {
-        currentTrie.insert(inputValue.trim())
-        return currentTrie.clone()
+        const next = currentTrie.clone()
+        next.insert(inputValue.trim())
+        return next
       })
       setInputValue("")
       setSearchResult(null)
@@ -32,8 +35,9 @@ const TrieVisualizer = () => {
   const handleDelete = useCallback(() => {
     if (inputValue.trim()) {
       setTrie((currentTrie) => {
-        currentTrie.delete(inputValue.trim())
-        return currentTrie.clone()
+        const next = currentTrie.clone()
+        next.delete(inputValue.trim())
+        return next
       })
       setInputValue("")
       setSearchResult(null)
@@ -69,7 +73,9 @@ const TrieVisualizer = () => {
 
   const renderTrie = () => {
     const canvas = canvasRef.current
+    if (!canvas) return
     const ctx = canvas.getContext("2d")
+    if (!ctx) return
     const startX = canvas.width / 2
     const startY = 50
     const levelHeight = 60

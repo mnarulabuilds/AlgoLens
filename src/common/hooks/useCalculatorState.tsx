@@ -1,5 +1,6 @@
 import { useState } from "react"
-import { evaluate, format } from "mathjs"
+import { evaluate } from "mathjs"
+import { formatCalculatorValue } from "common/helpers/calculatorFormat"
 
 const useCalculatorState = () => {
   const [display, setDisplay] = useState("")
@@ -9,8 +10,11 @@ const useCalculatorState = () => {
       setDisplay("")
     } else if (label === "=") {
       try {
-        const result = evaluate(display)
-        setDisplay(format(result, { precision: 14 }))
+        if (!display.trim()) {
+          setDisplay("Error")
+          return
+        }
+        setDisplay(formatCalculatorValue(evaluate(display)))
       } catch {
         setDisplay("Error")
       }

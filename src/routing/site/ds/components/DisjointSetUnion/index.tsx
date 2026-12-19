@@ -391,7 +391,9 @@ const DisjointSetUnion = () => {
         centerX,
         60,
         0,
-        Math.min(80, componentWidth / 2)
+        Math.min(80, componentWidth / 2),
+        compIndex * componentWidth + 30,
+        (compIndex + 1) * componentWidth - 30
       )
       elements.push(...treeElements)
     })
@@ -405,11 +407,14 @@ const DisjointSetUnion = () => {
     x: number,
     y: number,
     level: number,
-    horizontalSpacing: number
+    horizontalSpacing: number,
+    minX: number,
+    maxX: number
   ): React.ReactNode[] => {
     const elements: React.ReactNode[] = []
     const nodeRadius = 25
     const verticalSpacing = 80
+    const nodeX = Math.max(minX, Math.min(maxX, x))
 
     // Find children
     const children = nodesInComponent.filter(
@@ -422,7 +427,9 @@ const DisjointSetUnion = () => {
     // Draw edges to children
     children.forEach((child, index) => {
       const offset = horizontalSpacing / Math.pow(2, level + 1)
-      const childX = x + (index - children.length / 2) * offset * 2
+      const spread = Math.max(offset * 2, 48)
+      const rawX = nodeX + (index - (children.length - 1) / 2) * spread
+      const childX = Math.max(minX, Math.min(maxX, rawX))
       const childY = y + verticalSpacing
 
       const isEdgeHighlighted = highlightedEdges.some(
@@ -433,7 +440,7 @@ const DisjointSetUnion = () => {
       elements.push(
         <line
           key={`edge-${node}-${child}`}
-          x1={x}
+          x1={nodeX}
           y1={y + nodeRadius}
           x2={childX}
           y2={childY - nodeRadius}
@@ -451,7 +458,9 @@ const DisjointSetUnion = () => {
           childX,
           childY,
           level + 1,
-          horizontalSpacing
+          horizontalSpacing,
+          minX,
+          maxX
         )
       )
     })
@@ -460,22 +469,32 @@ const DisjointSetUnion = () => {
     elements.push(
       <g key={`node-${node}`}>
         <circle
-          cx={x}
+          cx={nodeX}
           cy={y}
           r={nodeRadius}
           className={`${styles.node} ${isRoot ? styles.rootNode : ""} ${
             isHighlighted ? styles.highlightedNode : ""
           }`}
         />
-        <text x={x} y={y - 35} textAnchor="middle" className={styles.infoText}>
+        <text
+          x={nodeX}
+          y={y - 35}
+          textAnchor="middle"
+          className={styles.infoText}
+        >
           rank: {dsu.rank[node]}
         </text>
-        <text x={x} y={y + 6} textAnchor="middle" className={styles.nodeText}>
+        <text
+          x={nodeX}
+          y={y + 6}
+          textAnchor="middle"
+          className={styles.nodeText}
+        >
           {node}
         </text>
         {isRoot && (
           <text
-            x={x}
+            x={nodeX}
             y={y + 42}
             textAnchor="middle"
             className={styles.rootLabel}

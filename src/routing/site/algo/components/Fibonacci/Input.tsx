@@ -19,8 +19,8 @@ const Input = React.memo(({ disabled, generateSequence }: InputProps) => {
   return (
     <div className="card border" style={{ minWidth: 180 }}>
       <h2 className="bg-success text-white p-2">
-        Generate Fibonacci Sequence of length N &gt; 2 with starting numbers 0
-        and 1
+        Generate Fibonacci Sequence of length N ≥ 2 with starting numbers 0 and
+        1
       </h2>
       <h4 className="text-primary p-2">
         Generates the sequence Fib(n) such that Fib(n) = Fib(n-1) + Fib(n-2)

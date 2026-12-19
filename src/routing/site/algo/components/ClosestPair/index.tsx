@@ -16,6 +16,7 @@ const ClosestPair = () => {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext("2d")
+    if (!ctx) return
     ctx.clearRect(0, 0, canvas.width, canvas.height)
   }, [])
 
@@ -23,6 +24,7 @@ const ClosestPair = () => {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext("2d")
+    if (!ctx) return
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.fillStyle = "#ff2626" // Red color
     points.forEach((p) => {
@@ -38,6 +40,7 @@ const ClosestPair = () => {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext("2d")
+    if (!ctx) return
     ctx.strokeStyle = stroke
     ctx.setLineDash([2, 2])
     ctx.beginPath()
@@ -50,6 +53,7 @@ const ClosestPair = () => {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext("2d")
+    if (!ctx) return
     ctx.strokeStyle = color
     ctx.setLineDash([5, 5])
     ctx.lineWidth = 2
