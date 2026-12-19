@@ -2,4 +2,4 @@
 :HL["/AlgoLens/_next/static/chunks/0m0vbqf9021oi.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":{"n":"slug","t":"oc","k":"os/PageReplacement","s":[]},"h":96,"c":"$Q2"}]]
-0:{"b":"064aavuYRRxSQcnFAO-70","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"A_xMro7NrEH3vHgTlT7W4","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
