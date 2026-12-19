@@ -77,6 +77,18 @@ describe("useFramePlayer", () => {
     expect(result.current.index).toBe(0)
   })
 
+  it("calls onFinish when seeking to the last frame", () => {
+    const frames = makeFrames(4)
+    const onFinish = vi.fn()
+    const { result } = renderHook(() => useFramePlayer(frames, { onFinish }))
+    act(() => result.current.seek(2))
+    expect(onFinish).not.toHaveBeenCalled()
+    act(() => result.current.seek(3))
+    expect(onFinish).toHaveBeenCalledTimes(1)
+    act(() => result.current.seek(3))
+    expect(onFinish).toHaveBeenCalledTimes(1)
+  })
+
   it("resets when given a new recording", () => {
     let frames = makeFrames(5)
     const { result, rerender } = renderHook(() => useFramePlayer(frames))

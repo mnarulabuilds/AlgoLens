@@ -137,6 +137,18 @@ const BASE_CATEGORIES: Category[] = [
         difficulty: "intermediate",
         prerequisites: ["algo/BFSGraph"],
       },
+      {
+        topic: "MaxFlow",
+        label: "Maximum Flow 🚰",
+        difficulty: "advanced",
+        prerequisites: ["algo/BFSGraph"],
+      },
+      {
+        topic: "ConvexHull",
+        label: "Convex Hull ⬡",
+        difficulty: "intermediate",
+        prerequisites: ["algo/ClosestPair"],
+      },
     ],
   },
   {
@@ -203,6 +215,18 @@ const BASE_CATEGORIES: Category[] = [
         topic: "HashTable",
         label: "Hash Table #️⃣",
         difficulty: "beginner",
+      },
+      {
+        topic: "AVLTree",
+        label: "AVL Tree 🌳",
+        difficulty: "intermediate",
+        prerequisites: ["ds/BinaryTree"],
+      },
+      {
+        topic: "SegmentTree",
+        label: "Segment Tree 🌲",
+        difficulty: "advanced",
+        prerequisites: ["ds/BinaryTree"],
       },
     ],
   },
@@ -382,6 +406,12 @@ const BASE_CATEGORIES: Category[] = [
         topic: "Breakout",
         label: "Breakout 🧱",
       },
+      {
+        topic: "MinimaxAlphaBeta",
+        label: "Minimax & Alpha-Beta ♟️",
+        difficulty: "advanced",
+        prerequisites: ["games/TicTacToe"],
+      },
     ],
   },
   {
@@ -439,6 +469,12 @@ const BASE_CATEGORIES: Category[] = [
       {
         topic: "IPv4Subnetting",
         label: "IPv4 Subnetting 🔢",
+      },
+      {
+        topic: "TCPCongestion",
+        label: "TCP Congestion Control 📉",
+        difficulty: "intermediate",
+        prerequisites: ["networking/TCPHandshake"],
       },
     ],
   },

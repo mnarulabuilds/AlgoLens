@@ -1,0 +1,23 @@
+:global(.tcp-chart) {
+  width: 100%;
+  min-height: 200px;
+  background: var(--sim-stage-bg, #eef2ff);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+}
+:global(.tcp-line) {
+  fill: none;
+  stroke: #4f46e5;
+  stroke-width: 2.5;
+}
+:global(.tcp-dot) {
+  fill: #4f46e5;
+}
+:global(.tcp-dot.is-loss) {
+  fill: #e53935;
+}
+:global(.tcp-axis) {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+}

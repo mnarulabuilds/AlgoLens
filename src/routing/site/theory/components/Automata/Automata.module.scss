@@ -1,0 +1,64 @@
+:global(.auto-stage) {
+  background: var(--sim-stage-bg, #eef2ff);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+}
+:global(.auto-stage svg) {
+  width: 100%;
+  min-height: 240px;
+}
+:global(.auto-edge) {
+  stroke: #4f46e5;
+  stroke-width: 2;
+  fill: none;
+}
+:global(.auto-arrow) {
+  fill: #4f46e5;
+}
+:global(.auto-elabel) {
+  fill: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+:global(.auto-node circle) {
+  fill: var(--card-bg);
+  stroke: #4f46e5;
+  stroke-width: 2;
+}
+:global(.auto-node.is-accept circle) {
+  stroke-width: 4;
+}
+:global(.auto-node.is-active circle) {
+  fill: #f59e0b;
+}
+:global(.auto-node text) {
+  fill: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+:global(.auto-tape) {
+  display: flex;
+  gap: 0.3rem;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+:global(.auto-sym) {
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--card-bg);
+  font-weight: 700;
+}
+:global(.auto-sym.is-read) {
+  background: rgba(16, 185, 129, 0.25);
+}
+:global(.auto-sym.is-cur) {
+  outline: 2px solid #f59e0b;
+}

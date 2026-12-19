@@ -11,7 +11,7 @@ const Input = React.memo(({ disabled, generateSequence }: InputProps) => {
   const handleSubmit = (e) => {
     e.preventDefault()
     if (input) {
-      generateSequence(parseInt(input))
+      generateSequence(Number.parseInt(input, 10))
       setInput("")
     }
   }

@@ -12,19 +12,33 @@ const Sieve = () => {
   const [end, setEnd] = useState(-1)
 
   const handleRangeSubmit = useCallback((start, end) => {
+    if (!Number.isFinite(start) || !Number.isFinite(end)) {
+      setAlert({
+        text: "Enter whole numbers for the start and end of the range",
+        type: "danger",
+      })
+      return
+    }
+    if (start > end) {
+      setAlert({
+        text: "Start of range must be less than or equal to the end",
+        type: "danger",
+      })
+      return
+    }
     setStart(start)
     setEnd(end)
   }, [])
 
   const sieve = useCallback((start, end) => {
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start > end) {
+      return []
+    }
     if (end - start >= 1000000 || end > 100000000) {
       setAlert({
         text: "Range is too big and not supported yet",
         type: "danger",
       })
-      return []
-    }
-    if (start > end) {
       return []
     }
     const isPrime = Array(end - start + 1).fill(true)
@@ -85,11 +99,16 @@ const LazyList = ({ start, end, sieve }) => {
   const [isPrime, setIsPrime] = useState([])
 
   useEffect(() => {
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start > end) {
+      setNumbers([])
+      setIsPrime([])
+      return
+    }
     setNumbers(
       Array.from({ length: end - start + 1 }).map((_, index) => index + start)
     )
     setIsPrime(sieve(start, end))
-  }, [start, end])
+  }, [start, end, sieve])
 
   return (
     <HorizontalVirtualList

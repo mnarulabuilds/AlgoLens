@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react"
+import { useMarkComplete } from "common/hooks/useMarkComplete"
 import styles from "./Heap.module.scss"
 
 const Heap = () => {
@@ -8,6 +9,7 @@ const Heap = () => {
   const [animatingIndices, setAnimatingIndices] = useState([])
   const [comparingIndices, setComparingIndices] = useState([])
   const [lastOperation, setLastOperation] = useState("")
+  const markComplete = useMarkComplete("ds/Heap")
 
   // Initialize with sample data
   useEffect(() => {
@@ -121,6 +123,7 @@ const Heap = () => {
 
     await sleep(500)
     await bubbleUp(newArray, newArray.length - 1)
+    markComplete()
   }
 
   const handleExtract = async () => {

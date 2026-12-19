@@ -1,0 +1,35 @@
+:global(.fft-row) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+:global(.fft-bin) {
+  min-width: 4.4rem;
+  padding: 0.35rem 0.4rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--card-bg);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+}
+:global(.fft-bin.is-hot) {
+  background: rgba(245, 158, 11, 0.35);
+}
+:global(.fft-bars) {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  height: 120px;
+  margin-bottom: 1rem;
+  padding: 0.5rem;
+  background: var(--sim-stage-bg, #eef2ff);
+  border-radius: 0.5rem;
+}
+:global(.fft-bar) {
+  flex: 1;
+  background: #4f46e5;
+  border-radius: 4px 4px 0 0;
+  min-height: 2px;
+}

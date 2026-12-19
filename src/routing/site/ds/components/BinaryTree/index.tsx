@@ -1,54 +1,43 @@
 import React, { useState, useCallback, useEffect, useRef } from "react"
+import { useMarkComplete } from "common/hooks/useMarkComplete"
 import { BinaryTree } from "./dataTypes"
 import "./BinaryTreeVisualizer.module.scss"
 
+type TreeNodeLike = {
+  value: number
+  left: TreeNodeLike | null
+  right: TreeNodeLike | null
+}
+
+function parseTreeValue(raw: string): number | null {
+  const value = Number.parseInt(raw, 10)
+  return Number.isFinite(value) ? value : null
+}
+
 const BinaryTreeVisualizer = () => {
-  const [tree, setTree] = useState(new BinaryTree())
+  const [tree, setTree] = useState(() => new BinaryTree())
   const [inputValue, setInputValue] = useState("")
   const [searchValue, setSearchValue] = useState("")
-  const [foundNode, setFoundNode] = useState(null)
-  const canvasRef = useRef(null)
+  const [foundNode, setFoundNode] = useState<TreeNodeLike | null>(null)
+  const [error, setError] = useState("")
+  const [searchMessage, setSearchMessage] = useState("")
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const markComplete = useMarkComplete("ds/BinaryTree")
 
-  useEffect(() => {
-    const canvas = canvasRef.current
-    const ctx = canvas.getContext("2d")
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
-    renderTree(tree.root, canvas.width / 2, 50, canvas.width / 2, 1)
-  }, [tree, foundNode])
-
-  const handleInsert = useCallback(() => {
-    if (inputValue.trim()) {
-      setTree((newTree) => {
-        newTree.insert(parseInt(inputValue, 10))
-        return newTree.clone()
-      })
-      setInputValue("")
-    }
-  }, [tree, inputValue])
-
-  const handleDelete = useCallback(() => {
-    if (inputValue.trim()) {
-      setTree((newTree) => {
-        newTree.delete(parseInt(inputValue, 10))
-        return newTree.clone()
-      })
-      setInputValue("")
-    }
-  }, [tree, inputValue])
-
-  const handleFind = useCallback(() => {
-    const node = tree.find(parseInt(searchValue, 10))
-    setFoundNode(node)
-  }, [tree, searchValue])
-
-  const renderTree = (node, x, y, dx, level) => {
+  const renderTree = (
+    ctx: CanvasRenderingContext2D,
+    node: TreeNodeLike | null,
+    x: number,
+    y: number,
+    dx: number,
+    level: number
+  ) => {
     if (!node) return
 
     const radius = 20
     const gap = 50
     const lineWidth = 2
 
-    const ctx = canvasRef.current.getContext("2d")
     ctx.beginPath()
     ctx.arc(x, y, radius, 0, 2 * Math.PI)
     ctx.fillStyle =
@@ -61,7 +50,7 @@ const BinaryTreeVisualizer = () => {
     ctx.textAlign = "center"
     ctx.textBaseline = "middle"
     ctx.font = "16px Arial"
-    ctx.fillText(node.value, x, y)
+    ctx.fillText(String(node.value), x, y)
 
     if (node.left) {
       const xLeft = x - dx / Math.pow(2, level)
@@ -71,7 +60,7 @@ const BinaryTreeVisualizer = () => {
       ctx.lineTo(xLeft, yLeft - radius)
       ctx.lineWidth = lineWidth
       ctx.stroke()
-      renderTree(node.left, xLeft, yLeft, dx / 2, level + 1)
+      renderTree(ctx, node.left, xLeft, yLeft, dx / 2, level + 1)
     }
 
     if (node.right) {
@@ -82,9 +71,64 @@ const BinaryTreeVisualizer = () => {
       ctx.lineTo(xRight, yRight - radius)
       ctx.lineWidth = lineWidth
       ctx.stroke()
-      renderTree(node.right, xRight, yRight, dx / 2, level + 1)
+      renderTree(ctx, node.right, xRight, yRight, dx / 2, level + 1)
     }
   }
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    renderTree(ctx, tree.root, canvas.width / 2, 50, canvas.width / 2, 1)
+  }, [tree, foundNode])
+
+  const handleInsert = useCallback(() => {
+    const value = parseTreeValue(inputValue)
+    if (value === null) {
+      setError("Enter a whole number to insert")
+      return
+    }
+    setError("")
+    setSearchMessage("")
+    setTree((current) => {
+      const next = current.clone()
+      next.insert(value)
+      return next
+    })
+    setInputValue("")
+    markComplete()
+  }, [inputValue, markComplete])
+
+  const handleDelete = useCallback(() => {
+    const value = parseTreeValue(inputValue)
+    if (value === null) {
+      setError("Enter a whole number to delete")
+      return
+    }
+    setError("")
+    setSearchMessage("")
+    setTree((current) => {
+      const next = current.clone()
+      next.delete(value)
+      return next
+    })
+    setInputValue("")
+  }, [inputValue])
+
+  const handleFind = useCallback(() => {
+    const value = parseTreeValue(searchValue)
+    if (value === null) {
+      setError("Enter a whole number to search")
+      setFoundNode(null)
+      return
+    }
+    setError("")
+    const node = tree.find(value)
+    setFoundNode(node)
+    setSearchMessage(node ? `Found ${value}` : `${value} is not in the tree`)
+  }, [tree, searchValue])
 
   return (
     <div className="binary-tree-visualizer">
@@ -95,6 +139,7 @@ const BinaryTreeVisualizer = () => {
           placeholder="Value"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleInsert()}
         />
         <button onClick={handleInsert}>Insert</button>
         <button onClick={handleDelete}>Delete</button>
@@ -105,9 +150,20 @@ const BinaryTreeVisualizer = () => {
           placeholder="Search Value"
           value={searchValue}
           onChange={(e) => setSearchValue(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleFind()}
         />
         <button onClick={handleFind}>Find</button>
       </div>
+      {error && (
+        <p className="binary-tree-error" role="alert">
+          {error}
+        </p>
+      )}
+      {searchMessage && (
+        <p className="binary-tree-status" role="status">
+          {searchMessage}
+        </p>
+      )}
       <canvas ref={canvasRef} width={800} height={600}></canvas>
     </div>
   )

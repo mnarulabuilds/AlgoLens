@@ -44,6 +44,10 @@ describe("command search", () => {
     expect(res[0].route).toBe("/dp/Knapsack")
     expect(filterCommands(cmds, "", 3)).toHaveLength(3)
     expect(filterCommands(cmds, "qqqqqq")).toHaveLength(0)
+    const sortHits = filterCommands(cmds, "sort").map((c) => c.title)
+    expect(sortHits[0]?.toLowerCase()).toContain("sort")
+    expect(sortHits.some((title) => /fourier/i.test(title))).toBe(false)
+    expect(filterCommands(cmds, "dkst")[0]?.route).toBe("/algo/DijkstraGraph")
   })
 })
 

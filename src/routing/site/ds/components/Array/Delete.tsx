@@ -34,10 +34,12 @@ const Delete = ({ array, updateState, alertId }) => {
     } else {
       switch (posOptions[where].toLowerCase()) {
         case "start":
-          newArr.splice(0, 1)
+          present = exists
+          if (exists) newArr.splice(0, 1)
           break
         case "end":
-          newArr.splice(newArr.length - 1, 1)
+          present = exists
+          if (exists) newArr.splice(newArr.length - 1, 1)
           break
         default:
           present = exists = false

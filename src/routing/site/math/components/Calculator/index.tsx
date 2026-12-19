@@ -1,11 +1,12 @@
 import React, { useState } from "react"
+import { evaluate, format } from "mathjs"
 import "./Calculator.module.scss"
 
 const Calculator = () => {
   const [input, setInput] = useState("")
   const [result, setResult] = useState("")
 
-  const handleClick = (value) => {
+  const handleClick = (value: string) => {
     setInput((prevInput) => prevInput + value)
   }
 
@@ -20,8 +21,17 @@ const Calculator = () => {
 
   const handleEvaluate = () => {
     try {
-      setResult(eval(input))
-    } catch (error) {
+      if (!input.trim()) {
+        setResult("Error")
+        return
+      }
+      const value = evaluate(input)
+      if (value === undefined) {
+        setResult("Error")
+        return
+      }
+      setResult(String(format(value, { precision: 14 })))
+    } catch {
       setResult("Error")
     }
   }

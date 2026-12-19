@@ -53,6 +53,9 @@ const NumberVisualizer = ({ number, base }) => {
 
   const getSymbols = (num) => {
     if (!num) return []
+    if (num === "Invalid Number") {
+      return <NumberBlock title="Invalid Number">{num}</NumberBlock>
+    }
 
     return num.split("").map((digit, index) => (
       <NumberBlock

@@ -122,6 +122,16 @@ const DEFAULT_BY_CATEGORY: Record<string, LearnContent> = {
       "Dynamic programming solves a problem once per subproblem and stores the answer in a table, turning exponential recursion into polynomial time.",
     useCases: ["Interview prep", "Optimisation problems"],
   },
+  theory: {
+    summary:
+      "Automata read a string one symbol at a time. DFAs take one transition; NFAs track every possible state, including after ε-moves.",
+    useCases: ["Compilers", "Regex engines", "Language theory courses"],
+  },
+  architecture: {
+    summary:
+      "Caches keep recently used memory close to the CPU. Mapping, tags, and replacement policy decide hits and misses.",
+    useCases: ["Computer architecture", "Performance tuning"],
+  },
 }
 
 const TOPIC_CONTENT: Record<string, LearnContent> = {
@@ -305,6 +315,65 @@ const TOPIC_CONTENT: Record<string, LearnContent> = {
     summary:
       "A lexer scans source code character-by-character and groups them into tokens for the parser.",
     useCases: ["Building DSLs", "Syntax highlighting", "Compiler front-ends"],
+  },
+  "ds/AVLTree": {
+    summary:
+      "After a BST insert, AVL walks back to the root and rotates whenever a node’s balance leaves {−1, 0, 1}.",
+    complexity: "O(log n) insert and search",
+    useCases: ["In-memory ordered maps", "Interview tree questions"],
+  },
+  "ds/SegmentTree": {
+    summary:
+      "Each node stores the sum of an interval. A range query adds O(log n) fully covered segments instead of scanning the array.",
+    complexity: "Build O(n), query O(log n)",
+    useCases: ["Range queries", "Competitive programming"],
+  },
+  "algo/MaxFlow": {
+    summary:
+      "Edmonds–Karp augments along shortest residual paths until the sink is unreachable. The final flow equals the minimum cut.",
+    complexity: "O(V E²)",
+    useCases: ["Bipartite matching", "Network capacity", "Image segmentation"],
+  },
+  "algo/ConvexHull": {
+    summary:
+      "Andrew’s algorithm sorts points, then builds the lower and upper hulls while discarding right turns.",
+    complexity: "O(n log n)",
+    useCases: ["Collision bounds", "GIS", "Shape analysis"],
+  },
+  "games/MinimaxAlphaBeta": {
+    summary:
+      "Minimax scores a position by assuming perfect play. Alpha-beta prunes branches that cannot affect the root decision.",
+    complexity: "O(b^d) worst case; closer to O(b^{d/2}) with pruning",
+    useCases: ["Game AI", "Adversarial search"],
+  },
+  "networking/TCPCongestion": {
+    summary:
+      "Slow start doubles cwnd until ssthresh; congestion avoidance then grows by one per RTT. Loss cuts the window; Reno recovers faster than Tahoe after triple duplicate ACKs.",
+    useCases: ["TCP labs", "Networking interviews"],
+  },
+  "signals/FFT": {
+    summary:
+      "A radix-2 FFT bit-reverses the input, then runs log n butterfly stages to compute the same spectrum as a DFT.",
+    complexity: "O(n log n)",
+    useCases: ["Audio analysis", "Image filtering", "Communications"],
+  },
+  "robotics/InverseKinematics": {
+    summary:
+      "Given a target, the law of cosines recovers θ₂ and atan2 recovers θ₁. A 2-link arm usually has elbow-up and elbow-down solutions.",
+    complexity: "O(1) for a planar 2-link arm",
+    useCases: ["Robot arms", "Animation", "CAD"],
+  },
+  "theory/Automata": {
+    summary:
+      "Run a DFA as a single state, or an NFA as a set of states closed under ε-transitions. Accept if an accepting state remains after the input.",
+    complexity: "DFA O(|w|); NFA O(|w| · |Q|)",
+    useCases: ["Regex matching", "Lexer construction", "TOC courses"],
+  },
+  "architecture/CacheSimulator": {
+    summary:
+      "Split an address into tag and set index, search the set, and on a miss fill an empty way or evict the least recently used line.",
+    complexity: "O(ways) per lookup",
+    useCases: ["Architecture labs", "Performance reasoning"],
   },
 }
 

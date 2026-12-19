@@ -70,6 +70,8 @@ export default function useFramePlayer<S>(
   }, [frames])
 
   const lastReported = useRef(index)
+  const indexRef = useRef(index)
+  indexRef.current = index
   useEffect(() => {
     if (lastReported.current === index) return
     lastReported.current = index
@@ -112,11 +114,12 @@ export default function useFramePlayer<S>(
   const stepForward = useCallback(() => {
     setIsPlaying(false)
     if (quizAt(index)) return
-    setIndex((i) => {
-      const next = clampIndex(i + 1, total)
-      if (next === total - 1 && i !== next) onFinishRef.current?.()
-      return next
-    })
+    const prev = indexRef.current
+    const next = clampIndex(prev + 1, total)
+    setIndex(next)
+    if (total > 0 && next === total - 1 && prev !== next) {
+      onFinishRef.current?.()
+    }
   }, [total, quizAt, index])
 
   const stepBack = useCallback(() => {
@@ -127,7 +130,12 @@ export default function useFramePlayer<S>(
   const seek = useCallback(
     (i: number) => {
       setIsPlaying(false)
-      setIndex(clampIndex(i, total))
+      const prev = indexRef.current
+      const next = clampIndex(i, total)
+      setIndex(next)
+      if (total > 0 && next === total - 1 && prev !== next) {
+        onFinishRef.current?.()
+      }
     },
     [total]
   )

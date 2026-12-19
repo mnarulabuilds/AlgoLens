@@ -211,6 +211,50 @@ export const LEARNING_PATHS: LearningPath[] = [
       { topicId: "ds/Heap", route: "/ds/Heap", label: "Heap" },
     ],
   },
+  {
+    id: "trees-and-ranges",
+    title: "Trees & Range Queries",
+    description:
+      "From unbalanced BSTs to AVL rotations, then segment trees for fast range sums.",
+    icon: "🌳",
+    steps: [
+      {
+        topicId: "ds/BinaryTree",
+        route: "/ds/BinaryTree",
+        label: "Binary Tree",
+      },
+      { topicId: "ds/AVLTree", route: "/ds/AVLTree", label: "AVL Tree" },
+      {
+        topicId: "ds/SegmentTree",
+        route: "/ds/SegmentTree",
+        label: "Segment Tree",
+      },
+    ],
+  },
+  {
+    id: "languages-and-machines",
+    title: "From Strings to Machines",
+    description:
+      "Tokenize source, run automata on the alphabet, then parse the token stream.",
+    icon: "🧠",
+    steps: [
+      {
+        topicId: "compilers/Lexer",
+        route: "/compilers/Lexer",
+        label: "Lexer",
+      },
+      {
+        topicId: "theory/Automata",
+        route: "/theory/Automata",
+        label: "DFA & NFA",
+      },
+      {
+        topicId: "compilers/Parser",
+        route: "/compilers/Parser",
+        label: "Parser",
+      },
+    ],
+  },
 ]
 
 export function getPathProgress(

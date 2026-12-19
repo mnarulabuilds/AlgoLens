@@ -1,0 +1,30 @@
+:global(.ik-stage) {
+  background: var(--sim-stage-bg, #eef2ff);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+}
+:global(.ik-stage svg) {
+  width: 100%;
+  min-height: 260px;
+}
+:global(.ik-ring) {
+  fill: none;
+  stroke: rgba(79, 70, 229, 0.35);
+  stroke-dasharray: 4 4;
+}
+:global(.ik-arm) {
+  stroke: #162788;
+  stroke-width: 4;
+  fill: none;
+}
+:global(.ik-arm.is-alt) {
+  stroke: rgba(22, 39, 136, 0.35);
+}
+:global(.ik-target) {
+  fill: #e53935;
+}
+:global(.ik-joint) {
+  fill: #f59e0b;
+}

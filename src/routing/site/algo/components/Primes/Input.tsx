@@ -10,7 +10,7 @@ const Input = React.memo(({ checkPrime }: InputProps) => {
 
   const handleSubmit = () => {
     if (input) {
-      checkPrime(parseInt(input))
+      checkPrime(Number.parseInt(input, 10))
       setInput("")
     }
   }

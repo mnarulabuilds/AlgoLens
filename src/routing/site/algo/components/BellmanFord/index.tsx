@@ -61,7 +61,7 @@ const BellmanFordVisualizer = () => {
     setNegativeCycle(hasNegCycle)
     setDistances(dist)
     setLog(logSteps)
-    if (nodes.length > 0) markComplete()
+    if (nodes.length > 0 && edges.length > 0) markComplete()
   }
 
   return (

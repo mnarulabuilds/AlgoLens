@@ -211,6 +211,10 @@ const BPlusTreeVisualizer = () => {
       alert("Please enter a valid number")
       return
     }
+    if (tree.search(value) !== null) {
+      alert(`${value} is already in the tree`)
+      return
+    }
 
     const newTree = tree.clone()
     newTree.insert(value)
@@ -242,7 +246,7 @@ const BPlusTreeVisualizer = () => {
   }
 
   const handleLoadExample = () => {
-    const newTree = new BPlusTree(4)
+    const newTree = new BPlusTree(tree.order)
     const values = [10, 20, 5, 15, 25, 30, 35, 40, 45, 12]
     values.forEach((val) => newTree.insert(val))
     setTree(newTree)

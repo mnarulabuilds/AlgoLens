@@ -1,0 +1,43 @@
+:global(.mf-stage) {
+  background: var(--sim-stage-bg, #eef2ff);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+}
+:global(.mf-stage svg) {
+  width: 100%;
+  min-height: 280px;
+}
+:global(.mf-edge) {
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  fill: none;
+}
+:global(.mf-edge.is-active) {
+  stroke: #f59e0b;
+  stroke-width: 3.5;
+}
+:global(.mf-edge.is-residual) {
+  stroke-dasharray: 6 4;
+}
+:global(.mf-label) {
+  fill: var(--text-primary);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+:global(.mf-node circle) {
+  fill: var(--card-bg);
+  stroke: #4f46e5;
+  stroke-width: 2;
+}
+:global(.mf-node.is-end circle) {
+  stroke: #10b981;
+}
+:global(.mf-node text) {
+  fill: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+}

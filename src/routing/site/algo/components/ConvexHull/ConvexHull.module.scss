@@ -1,0 +1,35 @@
+:global(.hull-stage) {
+  background: var(--sim-stage-bg, #eef2ff);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+}
+:global(.hull-stage svg) {
+  width: 100%;
+  min-height: 240px;
+}
+:global(.hull-pt) {
+  fill: #4f46e5;
+}
+:global(.hull-pt.is-hot) {
+  fill: #f59e0b;
+}
+:global(.hull-pt.is-hull) {
+  fill: #10b981;
+}
+:global(.hull-line) {
+  stroke: #10b981;
+  stroke-width: 2.5;
+  fill: none;
+}
+:global(.hull-turn) {
+  stroke: #f59e0b;
+  stroke-width: 2;
+  fill: none;
+}
+:global(.hull-label) {
+  fill: var(--text-primary);
+  font-size: 11px;
+  font-weight: 700;
+}

@@ -1,7 +1,9 @@
 import React, { useState } from "react"
 import styles from "./DisjointSetUnion.module.scss"
 
-type DSUAnimationStep =
+type DSUAnimationStep = {
+  parents: number[]
+} & (
   | { type: "find-start" | "find-root"; node: number; message: string }
   | {
       type: "find-traverse"
@@ -29,6 +31,7 @@ type DSUAnimationStep =
       root: number
       message: string
     }
+)
 
 class DSU {
   parent: number[]
@@ -45,9 +48,50 @@ class DSU {
     this.animationSteps = []
   }
 
+  private recordStep(
+    step:
+      | { type: "find-start" | "find-root"; node: number; message: string }
+      | {
+          type: "find-traverse"
+          node: number
+          parent: number
+          message: string
+        }
+      | {
+          type: "path-compression"
+          node: number
+          oldParent: number
+          newParent: number
+          message: string
+        }
+      | { type: "union-start"; nodes: number[]; message: string }
+      | {
+          type: "union-complete"
+          child: number
+          parent: number
+          message: string
+        }
+      | {
+          type: "already-connected"
+          nodes: number[]
+          root: number
+          message: string
+        }
+  ) {
+    this.animationSteps.push({ ...step, parents: [...this.parent] })
+  }
+
+  findRoot(x: number, parent: number[] = this.parent): number {
+    let root = x
+    while (parent[root] !== root) {
+      root = parent[root]
+    }
+    return root
+  }
+
   find(x: number, trackSteps = true): number {
     if (trackSteps) {
-      this.animationSteps.push({
+      this.recordStep({
         type: "find-start",
         node: x,
         message: `Finding root of element ${x}`,
@@ -61,7 +105,7 @@ class DSU {
     while (this.parent[root] !== root) {
       path.push(root)
       if (trackSteps) {
-        this.animationSteps.push({
+        this.recordStep({
           type: "find-traverse",
           node: root,
           parent: this.parent[root],
@@ -72,7 +116,7 @@ class DSU {
     }
 
     if (trackSteps) {
-      this.animationSteps.push({
+      this.recordStep({
         type: "find-root",
         node: root,
         message: `Root found: ${root}`,
@@ -82,15 +126,18 @@ class DSU {
     // Path compression: make all nodes on path point directly to root
     for (const node of path) {
       if (trackSteps && this.parent[node] !== root) {
-        this.animationSteps.push({
+        const oldParent = this.parent[node]
+        this.parent[node] = root
+        this.recordStep({
           type: "path-compression",
           node,
-          oldParent: this.parent[node],
+          oldParent,
           newParent: root,
           message: `Path compression: ${node} now points directly to ${root}`,
         })
+      } else {
+        this.parent[node] = root
       }
-      this.parent[node] = root
     }
 
     return root
@@ -99,7 +146,7 @@ class DSU {
   union(x: number, y: number): boolean {
     this.animationSteps = []
 
-    this.animationSteps.push({
+    this.recordStep({
       type: "union-start",
       nodes: [x, y],
       message: `Union operation: merging sets containing ${x} and ${y}`,
@@ -109,7 +156,7 @@ class DSU {
     const rootY = this.find(y)
 
     if (rootX === rootY) {
-      this.animationSteps.push({
+      this.recordStep({
         type: "already-connected",
         nodes: [x, y],
         root: rootX,
@@ -122,7 +169,7 @@ class DSU {
     if (this.rank[rootX] < this.rank[rootY]) {
       this.parent[rootX] = rootY
       this.size[rootY] += this.size[rootX]
-      this.animationSteps.push({
+      this.recordStep({
         type: "union-complete",
         child: rootX,
         parent: rootY,
@@ -131,7 +178,7 @@ class DSU {
     } else if (this.rank[rootX] > this.rank[rootY]) {
       this.parent[rootY] = rootX
       this.size[rootX] += this.size[rootY]
-      this.animationSteps.push({
+      this.recordStep({
         type: "union-complete",
         child: rootY,
         parent: rootX,
@@ -141,7 +188,7 @@ class DSU {
       this.parent[rootY] = rootX
       this.rank[rootX]++
       this.size[rootX] += this.size[rootY]
-      this.animationSteps.push({
+      this.recordStep({
         type: "union-complete",
         child: rootY,
         parent: rootX,
@@ -156,10 +203,10 @@ class DSU {
     return this.find(x, false) === this.find(y, false)
   }
 
-  getComponents(): Record<number, number[]> {
+  getComponents(parent: number[] = this.parent): Record<number, number[]> {
     const components: Record<number, number[]> = {}
     for (let i = 0; i < this.n; i++) {
-      const root = this.find(i, false)
+      const root = this.findRoot(i, parent)
       if (!components[root]) {
         components[root] = []
       }
@@ -315,14 +362,19 @@ const DisjointSetUnion = () => {
     newDSU.union(0, 2)
     newDSU.union(4, 6)
     setDsu(newDSU.clone())
+    setSize("8")
     setAnimationSteps([])
     setCurrentStepIndex(-1)
     setHighlightedNodes([])
     setHighlightedEdges([])
-    setLastOperation("Loaded preset example with 4 components")
+    setLastOperation("Loaded preset example with 2 components")
   }
 
-  const components = dsu.getComponents()
+  const parentView =
+    currentStepIndex >= 0 && animationSteps[currentStepIndex]
+      ? animationSteps[currentStepIndex].parents
+      : dsu.parent
+  const components = dsu.getComponents(parentView)
   const numComponents = Object.keys(components).length
 
   const renderForest = () => {
@@ -361,11 +413,11 @@ const DisjointSetUnion = () => {
 
     // Find children
     const children = nodesInComponent.filter(
-      (n) => dsu.parent[n] === node && n !== node
+      (n) => parentView[n] === node && n !== node
     )
 
     const isHighlighted = highlightedNodes.includes(node)
-    const isRoot = dsu.parent[node] === node
+    const isRoot = parentView[node] === node
 
     // Draw edges to children
     children.forEach((child, index) => {

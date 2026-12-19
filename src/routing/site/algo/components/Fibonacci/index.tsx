@@ -26,9 +26,9 @@ const Fibonacci = () => {
   }
 
   const generateSequence = (input: number) => {
-    if (input < 2) {
+    if (!Number.isFinite(input) || input < 2) {
       setAlert({
-        text: "Input should be greater than 2",
+        text: "Input should be a whole number greater than 2",
         type: "danger",
       })
     } else {
@@ -43,7 +43,7 @@ const Fibonacci = () => {
   }
 
   useEffect(() => {
-    if (sequence.length === parseInt(String(input))) {
+    if (input !== null && sequence.length === input) {
       setAlert({
         text: "Sequence has been generated",
         type: "success",

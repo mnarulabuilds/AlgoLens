@@ -5,28 +5,13 @@ import {
   getCategoryLabel,
   getCategoryIcon,
 } from "../common/helpers/categories"
+import { pages } from "../routing/base/routes"
 
 describe("categories helpers", () => {
-  it("provides icons for all fourteen categories", () => {
-    const topics = [
-      "algo",
-      "ds",
-      "physics",
-      "math",
-      "games",
-      "os",
-      "networking",
-      "ml",
-      "databases",
-      "statistics",
-      "distributed",
-      "compilers",
-      "security",
-      "logic",
-    ]
-    for (const topic of topics) {
-      expect(categoryIcons[topic]).toBeDefined()
-      expect(categoryDescriptions[topic]).toBeTruthy()
+  it("provides icons and descriptions for every registered category", () => {
+    for (const category of pages) {
+      expect(categoryIcons[category.topic]).toBeDefined()
+      expect(categoryDescriptions[category.topic]).toBeTruthy()
     }
   })
 

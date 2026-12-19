@@ -21,6 +21,8 @@ import {
   FaRobot,
   FaTable,
   FaFont,
+  FaProjectDiagram,
+  FaMemory,
 } from "react-icons/fa"
 import { pages } from "routing/base/routes"
 
@@ -47,6 +49,8 @@ export const categoryIcons: Record<string, React.ReactNode> = {
   robotics: <FaRobot />,
   dp: <FaTable />,
   strings: <FaFont />,
+  theory: <FaProjectDiagram />,
+  architecture: <FaMemory />,
 }
 
 export const categoryDescriptions: Record<string, string> = {
@@ -92,6 +96,12 @@ export const categoryDescriptions: Record<string, string> = {
     "Kinematics, control, and grid-based planning for autonomous systems.",
   dp:
     "Break problems into overlapping subproblems and watch the table fill cell by cell — LCS, edit distance, knapsack, and more.",
+  strings:
+    "Search, match, and hash text efficiently with algorithms such as KMP and Rabin–Karp.",
+  theory:
+    "Finite automata decide languages by walking a string through states — DFAs with one path, NFAs with many.",
+  architecture:
+    "See how caches map addresses to lines, detect hits and misses, and evict with LRU.",
 }
 
 export function getCategoryLabel(categoryTopic: string): string | undefined {

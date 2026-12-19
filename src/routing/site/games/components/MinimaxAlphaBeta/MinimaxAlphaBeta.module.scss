@@ -1,0 +1,41 @@
+:global(.mm-board) {
+  display: grid;
+  grid-template-columns: repeat(3, 3.2rem);
+  gap: 0.3rem;
+  margin-bottom: 1rem;
+}
+:global(.mm-cell) {
+  width: 3.2rem;
+  height: 3.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--card-bg);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+:global(.mm-cell.is-best) {
+  outline: 2px solid #10b981;
+}
+:global(.mm-tree) {
+  max-height: 280px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+:global(.mm-node) {
+  padding: 0.25rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--card-bg);
+  font-size: 0.8rem;
+}
+:global(.mm-node.is-hot) {
+  outline: 2px solid #f59e0b;
+}
+:global(.mm-node.is-pruned) {
+  opacity: 0.55;
+}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react"
+import { useMarkComplete } from "common/hooks/useMarkComplete"
 import styles from "./DFSGraph.module.scss"
 
 const graph = {
@@ -30,6 +31,12 @@ const positions = {
 export default function DFSGraph() {
   const [visited, setVisited] = useState([])
   const [running, setRunning] = useState(false)
+  const markComplete = useMarkComplete()
+  const nodeCount = Object.keys(graph).length
+
+  useEffect(() => {
+    if (visited.length === nodeCount) markComplete()
+  }, [visited.length, nodeCount, markComplete])
 
   useEffect(() => {
     if (!running) return

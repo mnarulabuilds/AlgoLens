@@ -49,6 +49,64 @@ export function scoreMatch(query: string, text: string): number {
   return Math.max(1, 300 - gaps * 5 - t.length / 10)
 }
 
+function compact(text: string): string {
+  return normalise(text).replace(/\s+/g, "")
+}
+
+function initials(text: string): string {
+  return normalise(text)
+    .split(" ")
+    .map((word) => word[0] ?? "")
+    .join("")
+}
+
+function subsequenceGaps(query: string, text: string): number | null {
+  const q = compact(query)
+  const t = compact(text)
+  let ti = 0
+  let gaps = 0
+  let last = -1
+  for (const ch of q) {
+    const found = t.indexOf(ch, ti)
+    if (found === -1) return null
+    if (last !== -1) gaps += found - last - 1
+    last = found
+    ti = found + 1
+  }
+  return gaps
+}
+
+/** Rank a palette query. Subsequence hits must be tight so "sort" does not match FFT. */
+export function commandMatchScore(query: string, command: Command): number {
+  const raw = query.trim()
+  if (!raw) return 0
+  const fields = [
+    command.title,
+    command.hint ?? "",
+    command.keywords ?? "",
+    `${command.hint ?? ""} ${command.title} ${command.keywords ?? ""}`,
+  ]
+  let best = -1
+  const q = compact(raw)
+  for (const field of fields) {
+    if (!field) continue
+    const substring = scoreMatch(raw, field)
+    if (substring >= 600) best = Math.max(best, substring)
+    if (compact(field).includes(q)) best = Math.max(best, 980)
+    const init = initials(field)
+    if (q.length >= 2 && (init === q || init.includes(q))) {
+      best = Math.max(best, 920)
+    }
+    if (q.length >= 4) {
+      const gaps = subsequenceGaps(raw, field)
+      if (gaps !== null && gaps <= 2) {
+        best = Math.max(best, 300 - gaps * 20)
+      }
+    }
+  }
+  return best
+}
+
 export function filterCommands(
   commands: Command[],
   query: string,
@@ -58,10 +116,7 @@ export function filterCommands(
   return commands
     .map((c) => ({
       c,
-      s: Math.max(
-        scoreMatch(query, c.title),
-        scoreMatch(query, `${c.hint ?? ""} ${c.title} ${c.keywords ?? ""}`) - 50
-      ),
+      s: commandMatchScore(query, c),
     }))
     .filter((x) => x.s >= 0)
     .sort((a, b) => b.s - a.s)

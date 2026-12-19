@@ -22,7 +22,7 @@ const Search = ({ array, updateState, alertId }) => {
         text: foundMatches
           ? "Searched values are highlighted"
           : "No matches found",
-        type: "success",
+        type: foundMatches ? "success" : "warning",
         alertId: 4,
       })
       updateState({ highlights })

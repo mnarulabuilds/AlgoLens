@@ -1,0 +1,24 @@
+:global(.cache-grid) {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+:global(.cache-line) {
+  display: grid;
+  grid-template-columns: 3rem 1fr 1fr 1fr;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--card-bg);
+  font-variant-numeric: tabular-nums;
+}
+:global(.cache-line.is-hot) {
+  outline: 2px solid #f59e0b;
+}
+:global(.cache-line.is-hit) {
+  background: rgba(16, 185, 129, 0.2);
+}
+:global(.cache-line.is-miss) {
+  background: rgba(239, 68, 68, 0.15);
+}

@@ -467,6 +467,34 @@ export const siteModules: Record<string, SiteModuleLoader> = {
     import("../site/strings/components/KMP/index") as Promise<SiteModule>,
   [siteModuleImportPath("site/strings/components/RabinKarp")]: () =>
     import("../site/strings/components/RabinKarp/index") as Promise<SiteModule>,
+  [siteModuleImportPath("site/algo/components/MaxFlow")]: () =>
+    import("../site/algo/components/MaxFlow/index") as Promise<SiteModule>,
+  [siteModuleImportPath("site/algo/components/ConvexHull")]: () =>
+    import("../site/algo/components/ConvexHull/index") as Promise<SiteModule>,
+  [siteModuleImportPath("site/ds/components/AVLTree")]: () =>
+    import("../site/ds/components/AVLTree/index") as Promise<SiteModule>,
+  [siteModuleImportPath("site/ds/components/SegmentTree")]: () =>
+    import("../site/ds/components/SegmentTree/index") as Promise<SiteModule>,
+  [siteModuleImportPath("site/games/components/MinimaxAlphaBeta")]: () =>
+    import(
+      "../site/games/components/MinimaxAlphaBeta/index"
+    ) as Promise<SiteModule>,
+  [siteModuleImportPath("site/networking/components/TCPCongestion")]: () =>
+    import(
+      "../site/networking/components/TCPCongestion/index"
+    ) as Promise<SiteModule>,
+  [siteModuleImportPath("site/signals/components/FFT")]: () =>
+    import("../site/signals/components/FFT/index") as Promise<SiteModule>,
+  [siteModuleImportPath("site/robotics/components/InverseKinematics")]: () =>
+    import(
+      "../site/robotics/components/InverseKinematics/index"
+    ) as Promise<SiteModule>,
+  [siteModuleImportPath("site/theory/components/Automata")]: () =>
+    import("../site/theory/components/Automata/index") as Promise<SiteModule>,
+  [siteModuleImportPath("site/architecture/components/CacheSimulator")]: () =>
+    import(
+      "../site/architecture/components/CacheSimulator/index"
+    ) as Promise<SiteModule>,
 }
 
 export async function loadSiteModule(sitePath: string): Promise<SiteModule> {

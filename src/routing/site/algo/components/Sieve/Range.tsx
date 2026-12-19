@@ -18,7 +18,9 @@ const Range = React.memo(({ handleRangeSubmit }: RangeProps) => {
   const [end, setEnd] = useState(null)
 
   const handleSubmit = () => {
-    handleRangeSubmit(parseInt(start), parseInt(end))
+    const startValue = Number.parseInt(String(start ?? ""), 10)
+    const endValue = Number.parseInt(String(end ?? ""), 10)
+    handleRangeSubmit(startValue, endValue)
     setStart(null)
     setEnd(null)
   }

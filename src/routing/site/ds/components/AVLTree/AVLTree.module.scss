@@ -1,0 +1,36 @@
+:global(.avl-stage) {
+  background: var(--sim-stage-bg, #eef2ff);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+}
+:global(.avl-stage svg) {
+  width: 100%;
+  min-height: 240px;
+}
+:global(.avl-edge) {
+  stroke: var(--text-muted);
+  stroke-width: 2;
+}
+:global(.avl-node circle) {
+  fill: var(--card-bg);
+  stroke: #4f46e5;
+  stroke-width: 2;
+}
+:global(.avl-node.is-hot circle) {
+  fill: #f59e0b;
+  stroke: #b45309;
+}
+:global(.avl-node text) {
+  fill: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+:global(.avl-meta) {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+}

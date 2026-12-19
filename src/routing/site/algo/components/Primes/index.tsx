@@ -8,7 +8,7 @@ const Primes = () => {
 
   const checkPrime = useCallback((number) => {
     setAlert(null)
-    if (number > 1000000 || number < 0) {
+    if (!Number.isFinite(number) || number > 1000000 || number < 0) {
       setAlert({
         text: "Number is not supported yet. Enter in range 0 to 1000000",
         type: "danger",

@@ -116,6 +116,12 @@ export const EXTENDED_CATEGORIES: Category[] = [
         label: "Moving Average Filter 📉",
         difficulty: "beginner",
       },
+      {
+        topic: "FFT",
+        label: "Fast Fourier Transform 📈",
+        difficulty: "advanced",
+        prerequisites: ["math/FourierSeries"],
+      },
     ],
   },
   {
@@ -181,6 +187,34 @@ export const EXTENDED_CATEGORIES: Category[] = [
         label: "Occupancy Grid Mapping 🗺️",
         difficulty: "intermediate",
         prerequisites: ["algo/AStarPathfinding"],
+      },
+      {
+        topic: "InverseKinematics",
+        label: "2-Link Inverse Kinematics 🦾",
+        difficulty: "advanced",
+        prerequisites: ["robotics/ForwardKinematics"],
+      },
+    ],
+  },
+  {
+    topic: "theory",
+    label: "Theory of Computation 🧠",
+    pages: [
+      {
+        topic: "Automata",
+        label: "DFA & NFA 🔁",
+        difficulty: "intermediate",
+      },
+    ],
+  },
+  {
+    topic: "architecture",
+    label: "Computer Architecture 🖥️",
+    pages: [
+      {
+        topic: "CacheSimulator",
+        label: "Cache Simulator 💾",
+        difficulty: "intermediate",
       },
     ],
   },

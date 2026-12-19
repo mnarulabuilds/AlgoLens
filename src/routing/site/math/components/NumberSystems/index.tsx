@@ -62,13 +62,16 @@ const NumberConverter = () => {
 
   useEffect(() => {
     const convertNumber = () => {
-      if (number === "") return ""
-      try {
-        const num = parseInt(number, baseFrom)
-        setConvertedNumber(num.toString(baseTo))
-      } catch (error) {
-        setConvertedNumber("Invalid Number")
+      if (number.trim() === "") {
+        setConvertedNumber("")
+        return
       }
+      const num = parseInt(number, baseFrom)
+      if (!Number.isFinite(num) || num < 0) {
+        setConvertedNumber("Invalid Number")
+        return
+      }
+      setConvertedNumber(num.toString(baseTo).toUpperCase())
     }
     convertNumber()
   }, [number, baseFrom, baseTo])

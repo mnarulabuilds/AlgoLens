@@ -64,6 +64,8 @@ Coin change, LIS, LCS, edit distance and 0/1 knapsack, filling the table cell by
 
 Computer **Graphics**, **Quantum** computing, **Signal** processing, **Economics**, **HCI**, and **Robotics** — each with interactive starter visualizers.
 
+Also included: AVL trees, segment trees, maximum flow, convex hull, inverse kinematics, DFA/NFA, cache simulation, FFT, TCP congestion control, and minimax with alpha-beta pruning. **Theory of Computation** and **Computer Architecture** are first-class categories.
+
 ## Tech stack
 
 - **Frontend**: React 19, Next.js 16 App Router, TypeScript

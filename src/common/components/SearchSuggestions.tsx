@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useMemo, useCallback } from "react"
 import { AiOutlineSearch } from "react-icons/ai"
 import parse from "autosuggest-highlight/parse"
 import match from "autosuggest-highlight/match"
+import { normalise, scoreMatch } from "common/helpers/commandSearch"
 import "./SearchSuggestions.module.scss"
 
 export type SearchOption = {
@@ -9,6 +10,9 @@ export type SearchOption = {
   data?: string
   route?: string
   path?: string
+  topicId?: string
+  topicLabel?: string
+  categoryLabel?: string
   [key: string]: unknown
 }
 
@@ -24,31 +28,138 @@ type FlatOption = SearchOption & {
   optionId: string
 }
 
+type OptionGroup = {
+  category: string
+  options: FlatOption[]
+}
+
+const SEARCH_FIELDS: (keyof SearchOption)[] = [
+  "title",
+  "data",
+  "topicId",
+  "topicLabel",
+  "categoryLabel",
+  "route",
+  "path",
+]
+
+export function optionSearchText(option: SearchOption): string {
+  return SEARCH_FIELDS.map((key) => option[key])
+    .filter(
+      (value): value is string => typeof value === "string" && value.length > 0
+    )
+    .join(" ")
+}
+
+function compact(text: string): string {
+  return text.replace(/\s+/g, "")
+}
+
+function initials(text: string): string {
+  return text
+    .split(" ")
+    .map((word) => word[0] ?? "")
+    .join("")
+}
+
+export function optionMatchScore(option: SearchOption, query: string): number {
+  const raw = query.trim()
+  if (!raw) return -1
+  const q = compact(raw.toLowerCase())
+  const labels = [
+    option.title || "",
+    option.topicLabel || "",
+    option.data || "",
+    option.topicId || "",
+    option.route || "",
+  ]
+  let best = -1
+  for (const label of labels) {
+    const normalised = normalise(label)
+    if (!normalised) continue
+    if (compact(normalised).includes(q)) best = Math.max(best, 1000)
+    const init = initials(normalised)
+    if (q.length >= 2 && (init === q || init.includes(q))) {
+      best = Math.max(best, 920)
+    }
+    const substringScore = scoreMatch(raw, label)
+    // scoreMatch returns >= 600 for substring hits and < 600 for loose
+    // subsequences. Keep header search on substring/abbreviation matches.
+    if (substringScore >= 600) best = Math.max(best, substringScore)
+  }
+  return best
+}
+
+export function optionMatchesQuery(
+  option: SearchOption,
+  query: string
+): boolean {
+  return optionMatchScore(option, query) >= 0
+}
+
+function toFlatOption(option: SearchOption, index: number): FlatOption {
+  const rawTitle = option.title || option.topicLabel || option.data || ""
+  const separator = " : "
+  const splitAt = rawTitle.indexOf(separator)
+  const category =
+    option.categoryLabel ||
+    (splitAt >= 0 ? rawTitle.slice(0, splitAt) : rawTitle) ||
+    "Other"
+  const title =
+    option.topicLabel ||
+    (splitAt >= 0 ? rawTitle.slice(splitAt + separator.length) : rawTitle)
+  return {
+    ...option,
+    displayTitle: title,
+    category,
+    optionId: `${category}-${index}`,
+  }
+}
+
+function groupOptions(options: FlatOption[]): OptionGroup[] {
+  const groups: OptionGroup[] = []
+  const indexByCategory = new Map<string, number>()
+  for (const option of options) {
+    let groupIndex = indexByCategory.get(option.category)
+    if (groupIndex === undefined) {
+      groupIndex = groups.length
+      indexByCategory.set(option.category, groupIndex)
+      groups.push({ category: option.category, options: [] })
+    }
+    groups[groupIndex].options.push(option)
+  }
+  return groups
+}
+
 export default function SearchSuggestions(props: SearchSuggestionsProps) {
   const listboxId = props.id ? `${props.id}-listbox` : "search-listbox"
   const [open, setOpen] = useState(false)
   const [inputValue, setInputValue] = useState("")
-  const [filteredOptions, setFilteredOptions] = useState<SearchOption[]>([])
   const [activeIndex, setActiveIndex] = useState(-1)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const skipOpenRef = useRef(false)
+
+  const filteredOptions = useMemo(() => {
+    const query = inputValue.trim()
+    if (!query) return []
+    return props.searchOps
+      .map((option) => ({ option, score: optionMatchScore(option, query) }))
+      .filter((entry) => entry.score >= 0)
+      .sort((a, b) => b.score - a.score)
+      .map((entry) => entry.option)
+  }, [inputValue, props.searchOps])
 
   useEffect(() => {
-    if (inputValue) {
-      const filtered = props.searchOps.filter((option) =>
-        (option.title || option.data || "")
-          .toLowerCase()
-          .includes(inputValue.toLowerCase())
-      )
-      setFilteredOptions(filtered)
-      setOpen(filtered.length > 0)
-      setActiveIndex(filtered.length > 0 ? 0 : -1)
-    } else {
-      setFilteredOptions([])
+    if (skipOpenRef.current) {
+      skipOpenRef.current = false
       setOpen(false)
       setActiveIndex(-1)
+      return
     }
-  }, [inputValue, props.searchOps])
+    setOpen(filteredOptions.length > 0)
+    setActiveIndex(filteredOptions.length > 0 ? 0 : -1)
+  }, [filteredOptions])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -66,33 +177,18 @@ export default function SearchSuggestions(props: SearchSuggestionsProps) {
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
-  const flatOptions = useMemo((): FlatOption[] => {
-    const items: FlatOption[] = []
-    filteredOptions.forEach((option, index) => {
-      const parts = (option.title || "").split(" : ")
-      const category = parts[0] || "Other"
-      const title = parts[1] || parts[0] || ""
-      items.push({
-        ...option,
-        displayTitle: title,
-        category,
-        optionId: `${category}-${index}`,
-      })
-    })
-    return items
+  const groupedOptions = useMemo(() => {
+    return groupOptions(filteredOptions.map(toFlatOption))
   }, [filteredOptions])
 
-  const groupedOptions = useMemo(() => {
-    const groups: Record<string, FlatOption[]> = {}
-    flatOptions.forEach((option) => {
-      if (!groups[option.category]) groups[option.category] = []
-      groups[option.category].push(option)
-    })
-    return groups
-  }, [flatOptions])
+  const visualOptions = useMemo(
+    () => groupedOptions.flatMap((group) => group.options),
+    [groupedOptions]
+  )
 
   const handleSelect = useCallback(
     (option: SearchOption) => {
+      skipOpenRef.current = true
       setInputValue(option.title || option.data || "")
       setOpen(false)
       setActiveIndex(-1)
@@ -102,7 +198,7 @@ export default function SearchSuggestions(props: SearchSuggestionsProps) {
   )
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!open || flatOptions.length === 0) {
+    if (!open || visualOptions.length === 0) {
       if (event.key === "Escape") {
         setOpen(false)
       }
@@ -112,18 +208,18 @@ export default function SearchSuggestions(props: SearchSuggestionsProps) {
     switch (event.key) {
       case "ArrowDown":
         event.preventDefault()
-        setActiveIndex((prev) => (prev + 1) % flatOptions.length)
+        setActiveIndex((prev) => (prev + 1) % visualOptions.length)
         break
       case "ArrowUp":
         event.preventDefault()
         setActiveIndex((prev) =>
-          prev <= 0 ? flatOptions.length - 1 : prev - 1
+          prev <= 0 ? visualOptions.length - 1 : prev - 1
         )
         break
       case "Enter":
         event.preventDefault()
-        if (activeIndex >= 0 && flatOptions[activeIndex]) {
-          handleSelect(flatOptions[activeIndex])
+        if (activeIndex >= 0 && visualOptions[activeIndex]) {
+          handleSelect(visualOptions[activeIndex])
         }
         break
       case "Escape":
@@ -136,7 +232,7 @@ export default function SearchSuggestions(props: SearchSuggestionsProps) {
     }
   }
 
-  let flatIndex = -1
+  let visualIndex = -1
 
   return (
     <div className="search-container" ref={dropdownRef}>
@@ -152,31 +248,31 @@ export default function SearchSuggestions(props: SearchSuggestionsProps) {
         aria-expanded={open}
         aria-controls={listboxId}
         aria-activedescendant={
-          activeIndex >= 0 ? flatOptions[activeIndex]?.optionId : undefined
+          activeIndex >= 0 ? visualOptions[activeIndex]?.optionId : undefined
         }
         aria-autocomplete="list"
         className="search-input"
         placeholder="Search visualizers, games, simulations..."
         value={inputValue}
         onChange={(e) => setInputValue(e.target.value)}
-        onFocus={() => inputValue && setOpen(filteredOptions.length > 0)}
+        onFocus={() => inputValue.trim() && setOpen(filteredOptions.length > 0)}
         onKeyDown={handleKeyDown}
       />
-      {open && Object.keys(groupedOptions).length > 0 && (
+      {open && groupedOptions.length > 0 && (
         <ul
           id={listboxId}
           role="listbox"
           className="search-dropdown"
           aria-label="Search results"
         >
-          {Object.entries(groupedOptions).map(([category, options]) => (
-            <React.Fragment key={category}>
+          {groupedOptions.map((group) => (
+            <React.Fragment key={group.category}>
               <li className="search-dropdown-category" role="presentation">
-                {category}
+                {group.category}
               </li>
-              {options.map((option) => {
-                flatIndex += 1
-                const currentIndex = flatIndex
+              {group.options.map((option) => {
+                visualIndex += 1
+                const currentIndex = visualIndex
                 const isActive = currentIndex === activeIndex
                 const matches = match(option.displayTitle, inputValue)
                 const parts = parse(option.displayTitle, matches)

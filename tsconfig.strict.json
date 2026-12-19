@@ -36,6 +36,16 @@
     "src/routing/site/ds/components/HashTable/**/*",
     "src/routing/site/security/components/DiffieHellman/**/*",
     "src/routing/site/os/components/DeadlockDetection/**/*",
+    "src/routing/site/ds/components/AVLTree/**/*",
+    "src/routing/site/ds/components/SegmentTree/**/*",
+    "src/routing/site/algo/components/MaxFlow/**/*",
+    "src/routing/site/algo/components/ConvexHull/**/*",
+    "src/routing/site/robotics/components/InverseKinematics/**/*",
+    "src/routing/site/theory/**/*",
+    "src/routing/site/architecture/**/*",
+    "src/routing/site/signals/components/FFT/**/*",
+    "src/routing/site/networking/components/TCPCongestion/**/*",
+    "src/routing/site/games/components/MinimaxAlphaBeta/**/*",
     "src/vite-env.d.ts"
   ],
   "exclude": ["node_modules", "build"]

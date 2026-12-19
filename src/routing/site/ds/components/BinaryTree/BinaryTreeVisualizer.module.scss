@@ -33,6 +33,13 @@
   justify-content: center;
   margin-top: 20px;
 }
+:global(.binary-tree-error) {
+  color: #b91c1c;
+  margin: 0 0 12px;
+}
+:global(.binary-tree-status) {
+  margin: 0 0 12px;
+}
 :global(canvas) {
   max-width: 100%;
   height: auto;

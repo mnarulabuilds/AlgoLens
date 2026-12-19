@@ -10,18 +10,18 @@ const POINTS: Point[] = [
   { x: 45, y: 55, label: "A" },
   { x: 55, y: 80, label: "A" },
   { x: 70, y: 40, label: "B" },
-  { x: 80, y: 65, label: "B" },
+  { x: 80, y: 65, label: "A" },
   { x: 85, y: 30, label: "B" },
   { x: 40, y: 35, label: "A" },
-  { x: 75, y: 75, label: "B" },
+  { x: 75, y: 75, label: "A" },
 ]
 
 const SPLIT_X = 60
 const SPLIT_Y = 50
 
 function classify(x: number, y: number): "A" | "B" {
-  if (x < SPLIT_X) return y < SPLIT_Y ? "A" : "A"
-  return y < SPLIT_Y ? "B" : "B"
+  if (x < SPLIT_X) return "A"
+  return y < SPLIT_Y ? "B" : "A"
 }
 
 const DecisionTrees = () => {
@@ -93,6 +93,13 @@ const DecisionTrees = () => {
                 height={scale(SPLIT_Y, H) - pad}
                 fill="rgba(244, 67, 54, 0.12)"
               />
+              <rect
+                x={scale(SPLIT_X, W)}
+                y={scale(SPLIT_Y, H)}
+                width={W - pad - scale(SPLIT_X, W)}
+                height={H - pad - scale(SPLIT_Y, H)}
+                fill="rgba(57, 73, 171, 0.12)"
+              />
             </>
           )}
           {(showSplit === "x" || classified) && (
@@ -155,11 +162,11 @@ const DecisionTrees = () => {
         <pre
           style={{ fontSize: "0.8rem", marginTop: "0.75rem", opacity: 0.85 }}
         >
-          {`if x < 60:
+          {`  if x < 60:
   → class A
 else:
   if y < 50: → class B
-  else:      → class B`}
+  else:      → class A`}
         </pre>
       </div>
     </SimWorkbench>

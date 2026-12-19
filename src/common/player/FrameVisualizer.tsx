@@ -55,6 +55,12 @@ function FrameVisualizer<S>({
     setParams({ step: player.index > 0 ? String(player.index) : null })
   }, [player.isPlaying, player.index, setParams])
 
+  useEffect(() => {
+    if (player.total > 1 && player.index > 0 && player.atEnd) {
+      markComplete(topicId)
+    }
+  }, [player.total, player.index, player.atEnd, markComplete, topicId])
+
   const frame = player.frame
   return (
     <div className="frame-viz">
