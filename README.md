@@ -50,7 +50,7 @@ Caesar cipher, RSA, hashing; logic gates, SR latch, MUX, 7-segment display, full
 - **Quiz mode** — "predict the next step" questions on Sorting and Dynamic Programming (`?quiz=1`)
 - **Embeds** — `Embed` button copies an `<iframe>`; `?embed=1` shows a chrome-free view for blogs and course pages
 - **Command palette** — <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> to jump anywhere, toggle the theme, or open a random visualizer
-- **Offline support** — a service worker caches the app after the first visit
+- **Offline support** — a service worker caches the app after the first visit (see [Offline caching](#offline-caching))
 
 ### Sorting deep dive
 
@@ -85,27 +85,67 @@ Also included: AVL trees, segment trees, maximum flow, convex hull, inverse kine
 git clone https://github.com/mnarulabuilds/AlgoLens.git
 cd AlgoLens
 npm install
-npm start          # http://localhost:3000
+npm run dev          # Next.js dev server at http://localhost:3000
+```
+
+To preview the static export (the same files GitHub Pages serves):
+
+```bash
+npm run build
+npm start            # serves `out/` at http://localhost:3000
 ```
 
 ## Scripts
 
-| Script                      | Description                                        |
-| --------------------------- | -------------------------------------------------- |
-| `npm start` / `npm run dev` | Development server                                 |
-| `npm run build`             | Production build                                   |
-| `npm run preview`           | Preview the exported production build              |
-| `npm run test`              | Run unit tests                                     |
-| `npm run test:coverage`     | Run tests with coverage report                     |
-| `npm run lint`              | ESLint                                             |
-| `npm run typecheck:strict`  | Strict TypeScript check                            |
-| `npm run validate:routes`   | Ensure every registered route has a module on disk |
-| `npm run test:e2e`          | Playwright smoke tests (starts dev server)         |
-| `npm run deploy`            | Export for GitHub Pages and publish via `gh-pages` |
+| Script                                            | Description                                        |
+| ------------------------------------------------- | -------------------------------------------------- |
+| `npm run dev`                                     | Next.js development server                         |
+| `npm start` / `npm run preview` / `npm run serve` | Serve the static export in `out/`                  |
+| `npm run build`                                   | Production static export to `out/`                 |
+| `npm run test`                                    | Run unit tests                                     |
+| `npm run test:coverage`                           | Run tests with coverage report                     |
+| `npm run lint`                                    | ESLint                                             |
+| `npm run typecheck:strict`                        | Strict TypeScript check                            |
+| `npm run validate:routes`                         | Ensure every registered route has a module on disk |
+| `npm run test:e2e`                                | Playwright smoke tests (starts dev server)         |
+| `npm run deploy`                                  | Export for GitHub Pages and publish via `gh-pages` |
 
 ## Environment variables
 
 Copy `.env.example` to `.env` and set `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` to enable in-app bug reports. For GitHub Pages deploys, add the same secret in your repository settings (used by the deploy workflow).
+
+## Deploying to GitHub Pages
+
+The live site is published from the `master` branch by `.github/workflows/deploy.yml`:
+
+1. Enable GitHub Pages for the repository and set the source to **GitHub Actions**.
+2. Optionally add the repository secret `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` so bug reports work on the live site.
+3. Merge to `master`. The workflow runs `GITHUB_PAGES=true npm run build`, uploads the `out/` folder, and deploys it.
+
+Local export uses the same static files without the `/AlgoLens` base path:
+
+```bash
+npm run build
+npm start
+```
+
+`npm run deploy` is an alternate publish path that builds with `GITHUB_PAGES=true` and pushes `out/` with the `gh-pages` package. Prefer the Actions workflow so CI and Pages stay in sync.
+
+## Offline caching
+
+`public/sw.js` registers in production only. Strategy:
+
+- `/_next/static/*` hashed assets: cache-first (immutable).
+- Same-origin navigations and other GETs: network-first, then the cache, then the cached home page as an offline shell.
+- Cache names include `VERSION`. Bump `VERSION` whenever the service worker or cached shell must be invalidated.
+
+## Important decisions
+
+- **Static export** (`output: "export"`) so the app can be hosted on GitHub Pages with no Node server.
+- **`npm run dev` for local work**; `npm start` only previews the already-built `out/` folder.
+- **CSP via a `<meta>` tag** because GitHub Pages cannot set custom response headers. The policy allows Next.js inline bootstrapping, Three.js/`blob:` workers, and Web3Forms. `frame-ancestors` cannot be set from a meta tag, so intentional `?embed=1` iframe embeds keep working.
+- **Bug reports** post to Web3Forms from the browser. Title, description, and email lengths are capped in the form and again in `sendBugReportEmail`.
+- **Flood Fill pixel readout** writes text through React state.
 
 ## Project structure
 

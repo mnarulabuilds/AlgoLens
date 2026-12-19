@@ -5,10 +5,45 @@ export type BugReportPayload = {
   reporterEmail?: string
 }
 
+export const BUG_REPORT_LIMITS = {
+  title: 120,
+  description: 4000,
+  email: 254,
+} as const
+
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit"
 
 export function isBugReportConfigured(): boolean {
   return Boolean(process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim())
+}
+
+export function clampBugReportField(value: string, max: number): string {
+  return value.slice(0, max)
+}
+
+export function assertBugReportLengths(payload: {
+  title: string
+  description: string
+  reporterEmail?: string
+}): void {
+  if (payload.title.length > BUG_REPORT_LIMITS.title) {
+    throw new Error(
+      `Bug title must be ${BUG_REPORT_LIMITS.title} characters or fewer.`
+    )
+  }
+  if (payload.description.length > BUG_REPORT_LIMITS.description) {
+    throw new Error(
+      `Description must be ${BUG_REPORT_LIMITS.description} characters or fewer.`
+    )
+  }
+  if (
+    payload.reporterEmail &&
+    payload.reporterEmail.length > BUG_REPORT_LIMITS.email
+  ) {
+    throw new Error(
+      `Email must be ${BUG_REPORT_LIMITS.email} characters or fewer.`
+    )
+  }
 }
 
 export async function sendBugReportEmail(
@@ -21,21 +56,31 @@ export async function sendBugReportEmail(
     )
   }
 
+  const title = payload.title.trim()
+  const description = payload.description.trim()
+  const reporterEmail = payload.reporterEmail?.trim() || undefined
+
+  if (!title || !description) {
+    throw new Error("Title and description are required.")
+  }
+
+  assertBugReportLengths({ title, description, reporterEmail })
+
   const body: Record<string, string> = {
     access_key: accessKey,
-    subject: `[AlgoLens Bug] ${payload.title}`,
+    subject: `[AlgoLens Bug] ${title}`,
     from_name: "AlgoLens Bug Report",
     botcheck: "",
-    bug_title: payload.title,
-    description: payload.description,
+    bug_title: title,
+    description,
     page_url: window.location.href,
     user_agent: navigator.userAgent,
     submitted_at: new Date().toISOString(),
   }
 
-  if (payload.reporterEmail?.trim()) {
-    body.email = payload.reporterEmail.trim()
-    body.replyto = payload.reporterEmail.trim()
+  if (reporterEmail) {
+    body.email = reporterEmail
+    body.replyto = reporterEmail
   }
 
   if (payload.file) {

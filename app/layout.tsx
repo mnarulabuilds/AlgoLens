@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
 import "./globals.scss"
 import ServiceWorkerRegistrar from "common/components/ServiceWorkerRegistrar"
+import { contentSecurityPolicy } from "common/helpers/contentSecurityPolicy"
 
 const basePath = process.env.GITHUB_PAGES === "true" ? "/AlgoLens" : ""
+const csp = contentSecurityPolicy(process.env.NODE_ENV !== "production")
 
 export const metadata: Metadata = {
   title: "AlgoLens – Interactive CS Visualizations",
@@ -40,6 +42,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <meta httpEquiv="Content-Security-Policy" content={csp} />
+      </head>
       <body>
         {children}
         <ServiceWorkerRegistrar basePath={basePath} />

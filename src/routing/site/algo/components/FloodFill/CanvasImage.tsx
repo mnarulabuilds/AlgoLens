@@ -1,15 +1,18 @@
-import React, { useCallback } from "react"
+import React, { useCallback, useRef } from "react"
+import type { PixelSample } from "./DetailsPane"
 
 interface CanvasImageProps {
   fill: string
+  onPixelSample?: (pixel: PixelSample) => void
 }
 
-const CanvasImage = ({ fill }: CanvasImageProps) => {
+const CanvasImage = ({ fill, onPixelSample }: CanvasImageProps) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
   const captureMousePixel = useCallback(
     (event: React.MouseEvent<HTMLCanvasElement>) => {
-      const image = document.getElementById("cusImage")
-      const details = document.getElementById("detailsPane")
-      if (!(image instanceof HTMLCanvasElement) || !details) return
+      const image = canvasRef.current
+      if (!image || !onPixelSample) return
       const ctx = image.getContext("2d")
       if (!ctx) return
       const imageData = ctx.getImageData(
@@ -19,9 +22,14 @@ const CanvasImage = ({ fill }: CanvasImageProps) => {
         1
       )
       const pixelData = imageData.data
-      details.innerHTML = `R: ${pixelData[0]}<br>G: ${pixelData[1]}<br>B: ${pixelData[2]}<br>A: ${pixelData[3]}`
+      onPixelSample({
+        r: pixelData[0],
+        g: pixelData[1],
+        b: pixelData[2],
+        a: pixelData[3],
+      })
     },
-    []
+    [onPixelSample]
   )
 
   const hexToRgb = useCallback((hex: string): number[] => {
@@ -113,8 +121,8 @@ const CanvasImage = ({ fill }: CanvasImageProps) => {
       const xPos = event.nativeEvent.offsetX
       const yPos = event.nativeEvent.offsetY
 
-      const image = document.getElementById("cusImage")
-      if (!(image instanceof HTMLCanvasElement)) return
+      const image = canvasRef.current
+      if (!image) return
       const ctx = image.getContext("2d")
       if (!ctx) return
       const imageData = ctx.getImageData(xPos, yPos, 1, 1)
@@ -127,6 +135,7 @@ const CanvasImage = ({ fill }: CanvasImageProps) => {
 
   return (
     <canvas
+      ref={canvasRef}
       id="cusImage"
       width="360"
       height="360"

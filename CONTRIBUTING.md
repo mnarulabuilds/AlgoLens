@@ -6,7 +6,7 @@ Thank you for your interest in contributing!
 
 1. Fork the repository and clone it locally.
 2. Install dependencies: `npm install`
-3. Start the dev server: `npm start`
+3. Start the dev server: `npm run dev`
 4. Create a feature branch: `git checkout -b feature/your-feature`
 
 ## Development checks

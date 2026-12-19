@@ -10,6 +10,8 @@ import {
   sendBugReportEmail,
   isBugReportConfigured,
   BugReportPayload,
+  BUG_REPORT_LIMITS,
+  clampBugReportField,
 } from "common/helpers/sendBugReport"
 
 export type { BugReportPayload }
@@ -104,7 +106,12 @@ const BugReportForm = ({ onSubmit, onCancel }: BugReportFormProps) => {
           className="form-control"
           placeholder="What's going wrong?"
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) =>
+            setTitle(
+              clampBugReportField(e.target.value, BUG_REPORT_LIMITS.title)
+            )
+          }
+          maxLength={BUG_REPORT_LIMITS.title}
           required
           disabled={status === "sending"}
         />
@@ -120,7 +127,12 @@ const BugReportForm = ({ onSubmit, onCancel }: BugReportFormProps) => {
           rows={4}
           placeholder="Explain the steps to reproduce the issue..."
           value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          onChange={(e) =>
+            setDescription(
+              clampBugReportField(e.target.value, BUG_REPORT_LIMITS.description)
+            )
+          }
+          maxLength={BUG_REPORT_LIMITS.description}
           required
           disabled={status === "sending"}
         ></textarea>
@@ -136,7 +148,12 @@ const BugReportForm = ({ onSubmit, onCancel }: BugReportFormProps) => {
           className="form-control"
           placeholder="So we can follow up if needed"
           value={reporterEmail}
-          onChange={(e) => setReporterEmail(e.target.value)}
+          onChange={(e) =>
+            setReporterEmail(
+              clampBugReportField(e.target.value, BUG_REPORT_LIMITS.email)
+            )
+          }
+          maxLength={BUG_REPORT_LIMITS.email}
           disabled={status === "sending"}
         />
       </div>

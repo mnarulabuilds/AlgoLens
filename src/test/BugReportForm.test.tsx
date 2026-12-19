@@ -55,6 +55,25 @@ describe("BugReportForm", () => {
     expect(onCancel).toHaveBeenCalled()
   })
 
+  it("caps title, description, and email lengths", async () => {
+    process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY = "test-key"
+    const user = userEvent.setup()
+
+    render(<BugReportForm />)
+
+    const title = screen.getByLabelText(/Bug Title/i)
+    const description = screen.getByLabelText(/Description/i)
+    const email = screen.getByLabelText(/Your email/i)
+
+    expect(title).toHaveAttribute("maxLength", "120")
+    expect(description).toHaveAttribute("maxLength", "4000")
+    expect(email).toHaveAttribute("maxLength", "254")
+
+    await user.click(title)
+    await user.paste("t".repeat(150))
+    expect((title as HTMLInputElement).value).toHaveLength(120)
+  })
+
   it("shows an error when submission fails", async () => {
     process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY = "test-key"
     vi.mocked(sendBugReport.sendBugReportEmail).mockRejectedValue(

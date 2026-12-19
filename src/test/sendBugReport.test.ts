@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import {
+  BUG_REPORT_LIMITS,
+  assertBugReportLengths,
+  clampBugReportField,
   isBugReportConfigured,
   sendBugReportEmail,
 } from "../common/helpers/sendBugReport"
@@ -111,5 +114,51 @@ describe("sendBugReport", () => {
     await expect(
       sendBugReportEmail({ title: "Bug", description: "Details", file: null })
     ).rejects.toThrow("Invalid access key")
+  })
+
+  it("rejects reports that exceed field length limits", async () => {
+    process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY = "test-key"
+
+    await expect(
+      sendBugReportEmail({
+        title: "x".repeat(BUG_REPORT_LIMITS.title + 1),
+        description: "Details",
+        file: null,
+      })
+    ).rejects.toThrow("Bug title must be")
+
+    await expect(
+      sendBugReportEmail({
+        title: "Bug",
+        description: "y".repeat(BUG_REPORT_LIMITS.description + 1),
+        file: null,
+      })
+    ).rejects.toThrow("Description must be")
+
+    await expect(
+      sendBugReportEmail({
+        title: "Bug",
+        description: "Details",
+        file: null,
+        reporterEmail: `${"a".repeat(BUG_REPORT_LIMITS.email)}@x.com`,
+      })
+    ).rejects.toThrow("Email must be")
+
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("clamps form fields and asserts lengths", () => {
+    expect(clampBugReportField("abcdef", 3)).toBe("abc")
+    expect(() =>
+      assertBugReportLengths({ title: "ok", description: "ok" })
+    ).not.toThrow()
+  })
+
+  it("rejects empty titles or descriptions", async () => {
+    process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY = "test-key"
+    await expect(
+      sendBugReportEmail({ title: "  ", description: "Details", file: null })
+    ).rejects.toThrow("Title and description are required")
+    expect(fetch).not.toHaveBeenCalled()
   })
 })

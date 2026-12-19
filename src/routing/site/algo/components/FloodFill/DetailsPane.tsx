@@ -1,6 +1,17 @@
 import React from "react"
 
-const DetailsPane = () => {
+export type PixelSample = {
+  r: number
+  g: number
+  b: number
+  a: number
+}
+
+type DetailsPaneProps = {
+  pixel: PixelSample | null
+}
+
+const DetailsPane = ({ pixel }: DetailsPaneProps) => {
   return (
     <div
       id="detailsPane"
@@ -12,7 +23,16 @@ const DetailsPane = () => {
         width: "200px",
         border: "1px solid #bbb",
       }}
-    ></div>
+    >
+      {pixel ? (
+        <>
+          <div>R: {pixel.r}</div>
+          <div>G: {pixel.g}</div>
+          <div>B: {pixel.b}</div>
+          <div>A: {pixel.a}</div>
+        </>
+      ) : null}
+    </div>
   )
 }
 

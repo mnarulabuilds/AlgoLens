@@ -12,7 +12,7 @@ import {
   Alert,
   Button,
 } from "common/components/Ui"
-import DetailsPane from "./DetailsPane"
+import DetailsPane, { PixelSample } from "./DetailsPane"
 import { HexColorPicker, HexColorInput } from "react-colorful"
 
 const CanvasImage = lazy(() => import("./CanvasImage"))
@@ -20,6 +20,7 @@ const CanvasImage = lazy(() => import("./CanvasImage"))
 const FloodFill = () => {
   const [alert, setAlert] = useState<string | null>(null)
   const [background, setBackground] = useState("#fff")
+  const [pixel, setPixel] = useState<PixelSample | null>(null)
 
   const handleChangeComplete = useCallback((hex: string) => {
     setBackground(hex)
@@ -111,10 +112,10 @@ const FloodFill = () => {
       </Row>
       <Row>
         <Col sm={6}>
-          <CanvasImage fill={background} />
+          <CanvasImage fill={background} onPixelSample={setPixel} />
         </Col>
         <Col sm={6}>
-          <DetailsPane />
+          <DetailsPane pixel={pixel} />
         </Col>
       </Row>
     </Container>

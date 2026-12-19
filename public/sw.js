@@ -3,7 +3,7 @@
  * - Pages and other same-origin GETs: network-first, falling back to cache,
  *   then to the cached home page so the app shell still loads offline.
  */
-const VERSION = "v1"
+const VERSION = "v2"
 const STATIC_CACHE = `algolens-static-${VERSION}`
 const PAGE_CACHE = `algolens-pages-${VERSION}`
 const SCOPE = self.registration.scope // ends with "/"
