@@ -227,7 +227,18 @@ export function InputGroupButtonDropdown({
 }: DropdownProps) {
   return (
     <DropdownContext.Provider value={{ isOpen, toggle }}>
-      <div className={`${styles.dropdown} ${className ?? ""}`} {...props}>
+      <div
+        className={`${styles.dropdown} ${className ?? ""}`}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !isOpen) return
+          event.stopPropagation()
+          toggle()
+          event.currentTarget
+            .querySelector<HTMLButtonElement>("button[aria-expanded]")
+            ?.focus()
+        }}
+        {...props}
+      >
         {children}
       </div>
     </DropdownContext.Provider>

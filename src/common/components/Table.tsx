@@ -32,6 +32,7 @@ type SearchState = {
 function descendingComparator(a: TableRow, b: TableRow, orderBy: string) {
   const left = b[orderBy]
   const right = a[orderBy]
+  if (left == null && right == null) return 0
   if (left === undefined || left === null) return -1
   if (right === undefined || right === null) return 1
   if (left < right) return -1
@@ -101,17 +102,27 @@ function EnhancedTableHead(props: EnhancedTableHeadProps) {
           <th
             key={headCell.id}
             className={headCell.numeric ? "text-end" : "text-start"}
-            onClick={createSortHandler(headCell.id)}
-            style={{ cursor: "pointer" }}
+            scope="col"
+            aria-sort={
+              orderBy !== headCell.id
+                ? undefined
+                : order === "desc"
+                ? "descending"
+                : "ascending"
+            }
           >
-            <div className="d-flex align-items-center">
+            <button
+              type="button"
+              className="btn d-flex align-items-center"
+              onClick={createSortHandler(headCell.id)}
+            >
               {headCell.label}
               {orderBy === headCell.id && (
                 <span className="ms-2">
                   {order === "desc" ? <BsArrowDown /> : <BsArrowUp />}
                 </span>
               )}
-            </div>
+            </button>
           </th>
         ))}
       </tr>
@@ -168,6 +179,7 @@ const EnhancedTableToolbar = ({
               <input
                 type="text"
                 className="form-control"
+                aria-label="Search table"
                 placeholder="Search In Table"
                 value={searchText}
                 onChange={(e) => {
@@ -200,15 +212,10 @@ const EnhancedTableToolbar = ({
                       id={`checkbox-${id}`}
                       checked={selectedIds.has(id)}
                       onChange={(e) => {
-                        if (e.target.checked) {
-                          selectedIds.add(id)
-                        } else if (selectedIds.size > 1) {
-                          selectedIds.delete(id)
-                        }
-                        setSearchState({
-                          searchText: searchText,
-                          searchIds: selectedIds,
-                        })
+                        const searchIds = new Set(selectedIds)
+                        if (e.target.checked) searchIds.add(id)
+                        else if (searchIds.size > 1) searchIds.delete(id)
+                        setSearchState({ searchText, searchIds })
                       }}
                     />
                     <label
@@ -265,18 +272,15 @@ export default function EnhancedTable({
 
   const handlePerformSearch = useCallback(() => {
     const { searchText, searchIds } = searchState
-    const temp = allRows.filter((row) => {
-      let res = false
-      for (const id of searchIds) {
-        if (!res) {
-          const val = row[id]
-          res = String(val !== null && val !== undefined ? val : "")
-            .toLowerCase()
-            .includes(searchText.toLowerCase())
-        }
-      }
-      return res
-    })
+    const query = searchText.toLowerCase()
+    const columns = Array.from(searchIds)
+    const temp = allRows.filter((row) =>
+      columns.some((id) =>
+        String(row[id] ?? "")
+          .toLowerCase()
+          .includes(query)
+      )
+    )
     setFilteredRows(temp)
     setPage(0)
   }, [searchState, setFilteredRows, allRows])
@@ -348,7 +352,11 @@ export default function EnhancedTable({
           setSearchState={setSearchState}
         />
         <div className="table-responsive">
-          <table className="table table-hover">
+          <table
+            className={
+              dense ? "table table-hover table-sm" : "table table-hover"
+            }
+          >
             <EnhancedTableHead
               numSelected={selected.length}
               order={order}
@@ -440,7 +448,7 @@ export default function EnhancedTable({
                 </select>
               </div>
               <div>
-                {page * rowsPerPage + 1}-
+                {emptyRows ? 0 : page * rowsPerPage + 1}-
                 {Math.min((page + 1) * rowsPerPage, rows.length)} of{" "}
                 {rows.length}
               </div>

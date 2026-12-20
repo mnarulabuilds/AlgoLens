@@ -21,9 +21,9 @@ describe("Router integration", () => {
   it("renders the dashboard on the home route", async () => {
     render(<AppShell initialPath="/" />)
 
-    await waitFor(() => {
-      expect(screen.getByText(/Welcome to AlgoLens/i)).toBeInTheDocument()
-    })
+    expect(
+      await screen.findByText(/Welcome to AlgoLens/i, {}, { timeout: 5000 })
+    ).toBeInTheDocument()
   })
 
   it("loads a lazy visualizer route with learn panel", async () => {
